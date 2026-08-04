@@ -1038,11 +1038,8 @@ function updateHero(binance, forex) {
   if (el) el.textContent = `R$ ${price.toFixed(2)}`;
 }
 
-/* ── Sparkline animado — cursor deslizante + bezier + anel pulsante ── */
-let _sparkAnimId  = null;
-let _sparkAnimT0  = null;
-let _sparkLivePx  = null;   // preço Binance em tempo real
-const SPARK_SCAN  = 7000;   // ms para o cursor cruzar o gráfico
+/* ── Sparkline — dados reais 24h, cursor fixo no preço atual, anel pulsante ── */
+let _sparkAnimId = null;
 
 function drawSparkline(data) {
   const canvas = document.getElementById('spark-canvas');
@@ -1051,19 +1048,15 @@ function drawSparkline(data) {
   if (sparkData.length < 2) return;
 
   if (_sparkAnimId) { cancelAnimationFrame(_sparkAnimId); _sparkAnimId = null; }
-  _sparkAnimT0 = null;
 
   function frame(ts) {
-    if (!_sparkAnimT0) _sparkAnimT0 = ts;
-    const scanT  = ((ts - _sparkAnimT0) % SPARK_SCAN) / SPARK_SCAN; // 0→1 em loop
-    const pulseT = (ts / 900) % 1;
-    _renderSpark(canvas, scanT, pulseT);
+    _renderSpark(canvas, (ts / 900) % 1);
     _sparkAnimId = requestAnimationFrame(frame);
   }
   _sparkAnimId = requestAnimationFrame(frame);
 }
 
-function _renderSpark(canvas, scanT, pulseT) {
+function _renderSpark(canvas, pulseT) {
   const dpr = window.devicePixelRatio || 1;
   const cw = canvas.offsetWidth * dpr, ch = 72 * dpr;
   if (canvas.width !== cw || canvas.height !== ch) {
@@ -1079,9 +1072,9 @@ function _renderSpark(canvas, scanT, pulseT) {
   const range = (max - min) || 0.001, pad = range * 0.15;
   const toX = i => (i / (n - 1)) * W;
   const toY = v => H - 6 - ((v - min + pad) / (range + pad * 2)) * (H - 12);
-  const pts  = prices.map((v, i) => ({ x: toX(i), y: toY(v) }));
+  const pts = prices.map((v, i) => ({ x: toX(i), y: toY(v) }));
 
-  /* control points (catmull-rom → bezier) */
+  /* control points catmull-rom → bezier */
   function cp(i) {
     const p0 = pts[Math.max(0, i-1)], p1 = pts[i];
     const p2 = pts[Math.min(n-1, i+1)], p3 = pts[Math.min(n-1, i+2)];
@@ -1092,50 +1085,30 @@ function _renderSpark(canvas, scanT, pulseT) {
     };
   }
 
-  /* posição do cursor */
-  const scanX  = scanT * W;
-  const ci     = Math.min(Math.floor(scanT * (n - 1)), n - 2);
-  const cf     = scanT * (n - 1) - ci;
-  const scanY  = pts[ci].y + (pts[ci + 1].y - pts[ci].y) * cf;
-  const scanPx = prices[ci] + (prices[ci + 1] - prices[ci]) * cf;
-
-  /* atualiza preço exibido: histórico durante scan, live no final */
-  const displayPx = scanT > 0.95 && _sparkLivePx != null ? _sparkLivePx : scanPx;
-  const valEl = document.getElementById('spark-val');
-  if (valEl) valEl.textContent = `R$ ${displayPx.toFixed(2)}`;
-
-  /* gradiente de preenchimento */
+  /* gradiente de área */
   const grad = ctx.createLinearGradient(0, 0, 0, H);
   grad.addColorStop(0, 'rgba(20,200,206,0.24)');
   grad.addColorStop(1, 'rgba(20,200,206,0)');
-  ctx.beginPath();
-  ctx.moveTo(pts[0].x, pts[0].y);
-  for (let i = 0; i < n - 1; i++) {
-    const c = cp(i);
-    ctx.bezierCurveTo(c.c1x, c.c1y, c.c2x, c.c2y, pts[i+1].x, pts[i+1].y);
-  }
+  ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 0; i < n - 1; i++) { const c = cp(i); ctx.bezierCurveTo(c.c1x, c.c1y, c.c2x, c.c2y, pts[i+1].x, pts[i+1].y); }
   ctx.lineTo(pts[n-1].x, H); ctx.lineTo(0, H); ctx.closePath();
   ctx.fillStyle = grad; ctx.fill();
 
-  /* linha principal suave */
+  /* linha suave */
   ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
-  for (let i = 0; i < n - 1; i++) {
-    const c = cp(i);
-    ctx.bezierCurveTo(c.c1x, c.c1y, c.c2x, c.c2y, pts[i+1].x, pts[i+1].y);
-  }
-  ctx.strokeStyle = '#14C8CE'; ctx.lineWidth = 2.2;
-  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+  for (let i = 0; i < n - 1; i++) { const c = cp(i); ctx.bezierCurveTo(c.c1x, c.c1y, c.c2x, c.c2y, pts[i+1].x, pts[i+1].y); }
+  ctx.strokeStyle = '#14C8CE'; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
 
-  /* anel pulsante ao redor do cursor */
-  const rp = 6.5 + pulseT * 9, ap = 0.5 * (1 - pulseT);
-  ctx.beginPath(); ctx.arc(scanX, scanY, rp, 0, Math.PI * 2);
-  ctx.strokeStyle = `rgba(14,184,154,${ap})`; ctx.lineWidth = 1.5; ctx.stroke();
+  /* cursor fixo no ÚLTIMO ponto = preço atual */
+  const lx = pts[n-1].x, ly = pts[n-1].y;
 
-  /* cursor branco com borda teal */
-  ctx.beginPath(); ctx.arc(scanX, scanY, 6, 0, Math.PI * 2);
-  ctx.fillStyle = '#fff'; ctx.fill();
-  ctx.beginPath(); ctx.arc(scanX, scanY, 6, 0, Math.PI * 2);
-  ctx.strokeStyle = '#14C8CE'; ctx.lineWidth = 2.5; ctx.stroke();
+  /* anel pulsante */
+  ctx.beginPath(); ctx.arc(lx, ly, 6.5 + pulseT * 9, 0, Math.PI * 2);
+  ctx.strokeStyle = `rgba(14,184,154,${0.5 * (1 - pulseT)})`; ctx.lineWidth = 1.5; ctx.stroke();
+
+  /* dot branco + borda teal */
+  ctx.beginPath(); ctx.arc(lx, ly, 6, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.beginPath(); ctx.arc(lx, ly, 6, 0, Math.PI * 2); ctx.strokeStyle = '#14C8CE'; ctx.lineWidth = 2.5; ctx.stroke();
 }
 
 /* ── Atualiza card do gráfico ── */
@@ -1144,9 +1117,9 @@ function updateSparkCard(binance, klines) {
   const pct   = binance?.USDTBRL?.pct   ?? 0;
   const up    = pct >= 0;
 
-  _sparkLivePx = price; // armazenado para exibir quando cursor chega ao fim
-
+  const valEl = document.getElementById('spark-val');
   const pctEl = document.getElementById('spark-pct');
+  if (valEl) valEl.textContent = `R$ ${price.toFixed(2)}`;
   if (pctEl) {
     pctEl.textContent = `${up ? '▲' : '▼'} ${Math.abs(pct).toFixed(2)}%`;
     pctEl.style.color = up ? '#4ade80' : '#f87171';
