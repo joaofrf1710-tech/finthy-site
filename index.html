@@ -52,32 +52,57 @@ header{
 
 /* ── HERO ── */
 .hero{background:#fff;overflow:hidden;position:relative}
-.hero-body{max-width:1280px;margin:0 auto;padding:80px 40px 0;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
-.hero-tag{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:20px}
-.hero h1{font-size:clamp(34px,4.5vw,58px);font-weight:900;line-height:1.06;letter-spacing:-1.5px;margin-bottom:20px;color:var(--black)}
-.hero-sub{font-size:17px;line-height:1.7;color:var(--muted);max-width:460px;margin-bottom:36px}
+.hero-body{max-width:1280px;margin:0 auto;padding:90px 40px 0;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:100px;padding:7px 16px;font-size:13px;font-weight:500;color:var(--text);margin-bottom:28px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.hero-badge-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);flex-shrink:0;animation:blink 1.4s ease-in-out infinite}
+.hero h1{font-size:clamp(36px,5vw,62px);font-weight:900;line-height:1.04;letter-spacing:-2px;margin-bottom:22px;color:var(--black)}
+.hero-accent{color:var(--teal)}
+.hero-sub{font-size:17px;line-height:1.7;color:var(--muted);max-width:480px;margin-bottom:36px}
 .hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
 
-/* Globe */
-.globe-side{position:relative;display:flex;align-items:center;justify-content:center;height:460px}
+/* Globe side */
+.globe-side{position:relative;display:flex;align-items:center;justify-content:center;height:500px}
 #globe{position:absolute;inset:0;width:100%;height:100%}
-.rate-card{
-  position:relative;z-index:2;
-  background:#fff;
-  border:1px solid var(--border);border-radius:22px;padding:24px 28px;min-width:230px;
-  box-shadow:0 8px 40px rgba(0,0,0,.08);
+
+/* Globe flags overlay */
+.globe-flags{
+  position:absolute;top:28px;left:50%;transform:translateX(-50%);
+  display:inline-flex;align-items:center;gap:5px;
+  background:#fff;border:1px solid var(--border);border-radius:100px;
+  padding:7px 16px;font-size:15px;box-shadow:0 2px 14px rgba(0,0,0,.07);z-index:3;white-space:nowrap;
 }
-.rate-lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
-.rate-pair{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
-.rate-val{font-size:36px;font-weight:900;letter-spacing:-1px;line-height:1;color:var(--black)}
-.rate-live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:6px}
+.globe-flags-label{font-size:12px;font-weight:600;color:var(--muted);margin-left:6px}
+
+/* Rate card — absolute on globe (top right) */
+.rate-card{
+  position:absolute;right:-16px;top:60px;z-index:3;
+  background:#fff;border:1px solid var(--border);border-radius:18px;
+  padding:16px 20px;min-width:186px;
+  box-shadow:0 8px 32px rgba(0,0,0,.10);
+}
+.rate-pair-flags{display:flex;align-items:center;gap:5px;font-size:14px;margin-bottom:6px;color:var(--muted)}
+.rate-lbl-inline{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-left:4px}
+.rate-val{font-size:28px;font-weight:900;letter-spacing:-.8px;color:var(--black);line-height:1;margin-bottom:4px}
+.rate-chg{font-size:12px;font-weight:600;margin-bottom:2px}
+.rate-live{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
 .live-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);display:inline-block;animation:blink 1.4s ease-in-out infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
-.rate-sep{border:none;border-top:1px solid var(--border);margin:14px 0}
-.rate-route{font-size:12px;color:var(--muted)}
-.rate-route strong{color:var(--text)}
-.rate-single{font-size:13px;font-weight:500;color:var(--muted);margin-top:2px}
-.one-lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);border:1px solid rgba(14,184,154,.25);border-radius:100px;padding:3px 10px;display:inline-block;margin-bottom:8px}
+
+/* Payment confirmation overlay — bottom left of globe */
+.pay-confirm{
+  position:absolute;bottom:44px;left:-16px;z-index:3;
+  background:#fff;border:1px solid var(--border);border-radius:14px;
+  padding:12px 16px;display:flex;align-items:center;gap:12px;
+  box-shadow:0 4px 20px rgba(0,0,0,.08);
+}
+.pay-check{
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(14,184,154,.12);color:var(--teal);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;flex-shrink:0;
+}
+.pay-title{font-size:13px;font-weight:600;color:var(--black)}
+.pay-sub{font-size:11px;color:var(--muted);margin-top:2px}
 
 /* ── TICKER ── */
 .ticker{margin-top:48px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:#fff;overflow:hidden}
@@ -222,7 +247,11 @@ footer{background:#fff;border-top:1px solid var(--border);padding:60px 40px 28px
   .nav-d,.nav-lang,.header-cta{display:none}
   .ham-btn{display:block}
   .hero-body{grid-template-columns:1fr;padding:56px 20px 0;gap:36px}
-  .globe-side{height:280px}
+  .globe-side{height:320px}
+  .rate-card{right:0;top:40px;min-width:160px;padding:12px 14px}
+  .rate-val{font-size:22px}
+  .pay-confirm{left:0;bottom:24px}
+  .globe-flags{top:8px}
   .sec{padding:64px 20px}
   .plat-grid{grid-template-columns:1fr}
   .pc.span2{grid-column:span 1}
@@ -279,33 +308,51 @@ footer{background:#fff;border-top:1px solid var(--border);padding:60px 40px 28px
 <!-- ═══ HERO ═══ -->
 <div class="hero" id="topo">
   <div class="hero-body">
+
+    <!-- LEFT: copy -->
     <div>
-      <p class="hero-tag">Soluções financeiras e digitais</p>
-      <h1>Câmbio inteligente.<br><span style="color:var(--teal)">Liquidez global.</span></h1>
-      <p class="hero-sub">Câmbio, pagamentos e soluções financeiras em uma única plataforma. Opere com moedas locais e internacionais com agilidade e conformidade total.</p>
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        Pagamentos internacionais para empresas
+      </div>
+      <h1>Pague e receba<br>do mundo inteiro,<br><span class="hero-accent">em tempo real.</span></h1>
+      <p class="hero-sub">Câmbio, pagamentos e tesouraria internacional em uma plataforma só. Opere com Dólar americano, Libra, Euro, Reais e Peso — liquidando em Tether (USDT) — sem burocracia, com câmbio ao vivo.</p>
       <div class="hero-ctas">
-        <!-- PENDENTE: confirmar e-mail oficial da Finthy -->
-        <a href="mailto:contato@finthy.com.br?subject=Quero%20saber%20mais%20sobre%20a%20Finthy" class="btn btn-teal btn-md">Fale conosco</a>
-        <a href="#como-funciona" class="btn btn-ghost btn-md">Como funciona →</a>
+        <a href="mailto:contato@finthy.com.br?subject=Quero%20saber%20mais%20sobre%20a%20Finthy" class="btn btn-teal btn-lg">Contate-nos</a>
+        <a href="#como-funciona" class="btn btn-ghost-dk btn-lg">Como funciona →</a>
       </div>
     </div>
 
+    <!-- RIGHT: globe with floating cards -->
     <div class="globe-side">
       <canvas id="globe" aria-hidden="true"></canvas>
+
+      <!-- Flags row — top center -->
+      <div class="globe-flags">
+        <span>🇺🇸</span><span>🇬🇧</span><span>🇪🇺</span><span>🇧🇷</span><span>🇲🇽</span>
+        <span class="globe-flags-label">1 plataforma</span>
+      </div>
+
+      <!-- Rate card — top right -->
       <div class="rate-card">
-        <span class="one-lbl">1 solução</span>
-        <p class="rate-lbl">Câmbio</p>
-        <div class="rate-pair">
-          <span class="flag-brl">🇧🇷</span> BRL/USD
-          <span style="color:rgba(255,255,255,.25)">→</span>
+        <div class="rate-pair-flags">
+          <span>🇧🇷</span><span style="color:var(--muted)">/</span><span>🇺🇸</span>
+          <span class="rate-lbl-inline">Câmbio</span>
         </div>
-        <div class="rate-val" id="hero-rate">—</div>
+        <div class="rate-val" id="hero-rate">R$ —</div>
         <div class="rate-live"><span class="live-dot"></span> cotação ao vivo</div>
-        <hr class="rate-sep">
-        <p class="rate-route"><strong>São Paulo → Nova York</strong> · hoje</p>
-        <p class="rate-single" id="hero-sub-rate">atualizando…</p>
+      </div>
+
+      <!-- Payment confirmation — bottom left -->
+      <div class="pay-confirm">
+        <div class="pay-check">✓</div>
+        <div>
+          <div class="pay-title">Pagamento liquidado</div>
+          <div class="pay-sub">São Paulo → Nova York · hoje</div>
+        </div>
       </div>
     </div>
+
   </div>
 
   <!-- TICKER -->
@@ -671,63 +718,119 @@ function fmtTime() {
   const canvas = document.getElementById('globe');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
-  const TEAL = [14, 184, 154];
+  const G = '14,184,154'; // teal-green RGB
 
   function resize() {
-    const w = canvas.parentElement;
-    canvas.width = w.clientWidth;
-    canvas.height = w.clientHeight;
+    canvas.width  = canvas.parentElement.clientWidth;
+    canvas.height = canvas.parentElement.clientHeight;
   }
   resize();
   window.addEventListener('resize', resize);
 
-  /* generate fibonacci sphere points */
-  const N = 750, pts = [];
+  /* Fibonacci sphere */
+  const N = 600, pts = [];
   for (let i = 0; i < N; i++) {
-    const phi = Math.acos(1 - 2 * (i + .5) / N);
-    const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-    pts.push({ x: Math.sin(phi) * Math.cos(theta), y: Math.sin(phi) * Math.sin(theta), z: Math.cos(phi) });
+    const phi   = Math.acos(1 - 2*(i+.5)/N);
+    const theta = Math.PI*(1+Math.sqrt(5))*i;
+    pts.push({ x: Math.sin(phi)*Math.cos(theta), y: Math.sin(phi)*Math.sin(theta), z: Math.cos(phi) });
   }
 
-  /* arcs between nearby points */
-  const arcs = [];
-  const T = 0.27;
-  for (let i = 0; i < pts.length; i++) {
-    for (let j = i + 1; j < pts.length; j++) {
-      const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y, dz = pts[i].z - pts[j].z;
-      if (dx*dx + dy*dy + dz*dz < T*T) arcs.push([i, j]);
-    }
+  /* City coords (lat/lon → unit sphere) */
+  function ll(lat, lon) {
+    const p = (90-lat)*Math.PI/180, t = lon*Math.PI/180;
+    return { x: Math.sin(p)*Math.cos(t), y: Math.cos(p), z: Math.sin(p)*Math.sin(t) };
   }
+  const ORIGIN = ll(-23, -46); // São Paulo
+  const DESTS  = [
+    ll(40,  -74),  // New York
+    ll(51,    0),  // London
+    ll(19,  -99),  // Mexico City
+    ll( 4,  -74),  // Bogotá
+    ll(48,    2),  // Paris
+    ll(25,   55),  // Dubai
+  ];
+
+  /* Animated travel beams — one per route, staggered */
+  const beams = DESTS.map((dest, i) => ({
+    dest,
+    t: i / DESTS.length,
+    speed: 0.0022 + i * 0.0003
+  }));
 
   let rot = 0;
+
   function project(p) {
-    const W = canvas.width, H = canvas.height, R = Math.min(W, H) * 0.38;
-    const x = p.x * Math.cos(rot) - p.z * Math.sin(rot);
-    const z = p.x * Math.sin(rot) + p.z * Math.cos(rot);
-    const fov = 700 / (700 + z * R);
-    return { sx: W / 2 + x * R * fov, sy: H / 2 + p.y * R * fov, z, fov };
+    const W = canvas.width, H = canvas.height, R = Math.min(W,H)*0.38;
+    const x = p.x*Math.cos(rot) - p.z*Math.sin(rot);
+    const z = p.x*Math.sin(rot) + p.z*Math.cos(rot);
+    const fov = 700/(700+z*R);
+    return { sx: W/2+x*R*fov, sy: H/2+p.y*R*fov, z, fov };
+  }
+
+  /* Soft radial glow behind globe */
+  function drawBg() {
+    const W = canvas.width, H = canvas.height, R = Math.min(W,H)*0.42;
+    const g = ctx.createRadialGradient(W/2,H/2,0, W/2,H/2,R);
+    g.addColorStop(0,   `rgba(${G},0.11)`);
+    g.addColorStop(0.55,`rgba(${G},0.05)`);
+    g.addColorStop(1,   `rgba(${G},0.00)`);
+    ctx.beginPath(); ctx.arc(W/2,H/2,R,0,Math.PI*2);
+    ctx.fillStyle = g; ctx.fill();
+  }
+
+  /* Animated bezier beam from origin → dest */
+  function drawBeam(b) {
+    const pA = project(ORIGIN), pB = project(b.dest);
+    if (pA.z < -0.15 || pB.z < -0.15) { b.t += b.speed; return; }
+    const mx = (pA.sx+pB.sx)/2, my = (pA.sy+pB.sy)/2;
+    const dx = pB.sx-pA.sx, dy = pB.sy-pA.sy;
+    const len = Math.sqrt(dx*dx+dy*dy) || 1;
+    /* control point — perpendicular lift */
+    const cpX = mx - dy/len*len*0.38;
+    const cpY = my + dx/len*len*0.38;
+
+    const t   = b.t % 1;
+    const tail = 0.28;
+    const t0  = Math.max(0, t-tail), t1 = t;
+
+    /* draw trail segment */
+    ctx.beginPath();
+    const steps = 28;
+    for (let s = 0; s <= steps; s++) {
+      const u  = t0 + (t1-t0)*(s/steps);
+      const iu = 1-u;
+      const bx = iu*iu*pA.sx + 2*iu*u*cpX + u*u*pB.sx;
+      const by = iu*iu*pA.sy + 2*iu*u*cpY + u*u*pB.sy;
+      s === 0 ? ctx.moveTo(bx,by) : ctx.lineTo(bx,by);
+    }
+    const vis = Math.min(pA.z, pB.z)*0.55 + 0.45;
+    ctx.strokeStyle = `rgba(${G},${Math.min(.85,vis)})`;
+    ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.stroke();
+
+    /* head dot */
+    const iu1 = 1-t1;
+    const hx = iu1*iu1*pA.sx + 2*iu1*t1*cpX + t1*t1*pB.sx;
+    const hy = iu1*iu1*pA.sy + 2*iu1*t1*cpY + t1*t1*pB.sy;
+    ctx.beginPath(); ctx.arc(hx,hy,3.2,0,Math.PI*2);
+    ctx.fillStyle = `rgba(${G},1)`; ctx.fill();
+
+    b.t += b.speed;
   }
 
   function frame() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    rot += 0.004;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    rot += 0.0022;
+    drawBg();
     const proj = pts.map(project);
-
-    arcs.forEach(([i, j]) => {
-      const a = proj[i], b = proj[j];
-      if (a.z < -0.1 && b.z < -0.1) return;
-      const alpha = Math.max(0, (a.z + b.z) / 2) * 0.2;
-      ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy);
-      ctx.strokeStyle = `rgba(${TEAL[0]},${TEAL[1]},${TEAL[2]},${alpha})`;
-      ctx.lineWidth = 0.6; ctx.stroke();
-    });
-
+    /* dots */
     proj.forEach(p => {
       if (p.z < -0.05) return;
-      const alpha = Math.min(1, (p.z + 1) / 2 * 0.8 + 0.1);
-      ctx.beginPath(); ctx.arc(p.sx, p.sy, p.fov * 1.8, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${TEAL[0]},${TEAL[1]},${TEAL[2]},${alpha})`; ctx.fill();
+      const a = Math.min(1,(p.z+1)/2*0.55+0.08);
+      ctx.beginPath(); ctx.arc(p.sx,p.sy,p.fov*1.6,0,Math.PI*2);
+      ctx.fillStyle = `rgba(${G},${a})`; ctx.fill();
     });
+    /* animated beams */
+    beams.forEach(drawBeam);
     requestAnimationFrame(frame);
   }
   frame();
@@ -847,10 +950,8 @@ function buildTicker(binance, forex) {
 /* ── Atualiza hero card ── */
 function updateHero(binance, forex) {
   const price = binance?.USDTBRL?.price ?? FALLBACK.USDTBRL;
-  const brlPerUsd = price.toFixed(2);
-  document.getElementById('hero-rate').textContent = brlPerUsd;
-  document.getElementById('hero-sub-rate').textContent =
-    `atualizado às ${fmtTime()}`;
+  const el = document.getElementById('hero-rate');
+  if (el) el.textContent = `R$ ${price.toFixed(2)}`;
 }
 
 /* ── Desenha gráfico sparkline no canvas ── */
