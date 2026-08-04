@@ -39,7 +39,8 @@ header{
 .nav-d{display:flex;align-items:center;gap:36px}
 .nav-d a{font-size:14px;font-weight:500;color:var(--text);transition:color .18s}
 .nav-d a:hover{color:var(--teal)}
-.nav-lang{font-size:13px;font-weight:600;color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:4px 8px}
+.nav-lang{font-size:13px;font-weight:600;color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:4px 8px;cursor:pointer;background:transparent;font-family:inherit;transition:all .18s}
+.nav-lang:hover{border-color:var(--teal);color:var(--teal)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:100px;font-weight:700;transition:all .18s;cursor:pointer;border:none;font-family:inherit}
 .btn-sm{font-size:14px;padding:10px 22px}
 .btn-md{font-size:15px;padding:14px 28px}
@@ -157,7 +158,22 @@ h2.ttl{font-size:clamp(26px,3.5vw,44px);font-weight:800;letter-spacing:-1px;line
 .code-block{background:var(--gray);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:12px;font-family:'Courier New',monospace;font-size:12px;color:var(--teal);line-height:1.65}
 .check-tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--teal);margin-top:12px}
 .check-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);flex-shrink:0}
-.route-tag{font-size:13px;font-weight:700;color:var(--teal);margin-top:14px}
+/* Route track animation (Pagamentos card) */
+.route-track{margin-top:18px;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;color:var(--muted)}
+.route-line{flex:1;height:2px;background:var(--border);border-radius:2px;position:relative}
+.route-dot{position:absolute;top:50%;width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px rgba(14,184,154,.18);transform:translate(-50%,-50%);animation:route-move 3s ease-in-out infinite}
+@keyframes route-move{0%,4%{left:0}76%,100%{left:100%}}
+
+/* Progress bar (Compliance card) */
+.prog-wrap{margin-top:16px}
+.prog-bar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:8px}
+.prog-fill{height:100%;width:100%;background:var(--teal);border-radius:3px;transform:scaleX(0);transform-origin:left;animation:prog-loop 3s ease-in-out infinite}
+@keyframes prog-loop{0%,5%{transform:scaleX(0);transform-origin:left}65%,75%{transform:scaleX(1);transform-origin:left}76%{transform:scaleX(1);transform-origin:right}95%,100%{transform:scaleX(0);transform-origin:right}}
+.prog-label{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+
+/* Code typing cursor */
+.code-cursor{display:inline-block;width:2px;height:12px;background:var(--teal);vertical-align:middle;margin-left:1px;animation:cur-blink .7s step-end infinite}
+@keyframes cur-blink{0%,100%{opacity:1}50%{opacity:0}}
 
 /* ── STEPS (agora em fundo branco) ── */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:56px;margin-top:64px}
@@ -167,8 +183,11 @@ h2.ttl{font-size:clamp(26px,3.5vw,44px);font-weight:800;letter-spacing:-1px;line
 
 /* ── BIZ ── */
 .biz-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start;margin-top:56px}
-.biz-row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding:17px 0;cursor:default}
+.biz-row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding:17px 0;cursor:pointer;border-radius:8px;padding-left:10px;padding-right:10px;margin:0 -10px;transition:background .18s}
 .biz-row:hover .biz-row-label{color:var(--teal)}
+.biz-row.biz-row-active{background:rgba(14,184,154,.07);border-bottom-color:transparent}
+.biz-row.biz-row-active .biz-row-label{color:var(--teal);font-weight:700}
+.biz-row.biz-row-active .biz-row-icon{color:var(--teal)}
 .biz-row-label{font-size:16px;font-weight:500;transition:color .18s}
 .biz-row-icon{font-size:16px;color:var(--teal)}
 .biz-soon{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);border:1px solid rgba(14,184,154,.3);border-radius:100px;padding:3px 9px}
@@ -292,7 +311,7 @@ footer{background:#fff;border-top:1px solid var(--border);padding:60px 40px 28px
       <a href="#para-negocio">Para empresas</a>
       <a href="#seguranca">Segurança</a>
       <a href="#sobre">Sobre</a>
-      <span class="nav-lang">PT</span>
+      <button id="lang-toggle" class="nav-lang" onclick="toggleLang()">EN</button>
     </nav>
 
     <!-- PENDENTE: confirmar e-mail oficial da Finthy -->
@@ -419,7 +438,11 @@ footer{background:#fff;border-top:1px solid var(--border);padding:60px 40px 28px
       <div class="pc">
         <h3>Pagamentos internacionais</h3>
         <p>Envie a fornecedores, parceiros e equipes no exterior com liquidação local — rápido e rastreável.</p>
-        <div class="route-tag">São Paulo → Global</div>
+        <div class="route-track">
+          <span>São Paulo</span>
+          <div class="route-line"><div class="route-dot"></div></div>
+          <span>Global</span>
+        </div>
         <div class="check-tag"><span class="check-dot"></span> Liquidação no mesmo dia</div>
       </div>
 
@@ -435,7 +458,10 @@ footer{background:#fff;border-top:1px solid var(--border);padding:60px 40px 28px
       <div class="pc pc-dark">
         <h3>Compliance integrado</h3>
         <p>KYC/AML e triagem em cada operação, com conformidade e auditabilidade total.</p>
-        <div class="check-tag"><span class="check-dot"></span> conforme · auditável</div>
+        <div class="prog-wrap">
+          <div class="prog-bar"><div class="prog-fill"></div></div>
+          <div class="prog-label">D+0 · conforme · auditável</div>
+        </div>
       </div>
 
     </div>
@@ -475,11 +501,11 @@ footer{background:#fff;border-top:1px solid var(--border);padding:60px 40px 28px
 
     <div class="biz-grid">
       <div>
-        <div class="biz-row"><span class="biz-row-label">Importadores e exportadores</span><span class="biz-row-icon">→</span></div>
-        <div class="biz-row"><span class="biz-row-label">Pagamento a fornecedores</span><span class="biz-row-icon">→</span></div>
-        <div class="biz-row"><span class="biz-row-label">Times e prestadores no exterior</span><span class="biz-row-icon">→</span></div>
-        <div class="biz-row"><span class="biz-row-label">Plataformas e marketplaces</span><span class="biz-soon">Em breve</span></div>
-        <div class="biz-row"><span class="biz-row-label">Tesouraria corporativa</span><span class="biz-row-icon">→</span></div>
+        <div class="biz-row" data-biz="importadores" onclick="selectBizRow('importadores')"><span class="biz-row-label">Importadores e exportadores</span><span class="biz-row-icon">→</span></div>
+        <div class="biz-row" data-biz="fornecedores" onclick="selectBizRow('fornecedores')"><span class="biz-row-label">Pagamento a fornecedores</span><span class="biz-row-icon">→</span></div>
+        <div class="biz-row" data-biz="times" onclick="selectBizRow('times')"><span class="biz-row-label">Times e prestadores no exterior</span><span class="biz-row-icon">→</span></div>
+        <div class="biz-row" data-biz="plataformas" onclick="selectBizRow('plataformas')"><span class="biz-row-label">Plataformas e marketplaces</span><span class="biz-soon">Em breve</span></div>
+        <div class="biz-row" data-biz="tesouraria" onclick="selectBizRow('tesouraria')"><span class="biz-row-label">Tesouraria corporativa</span><span class="biz-row-icon">→</span></div>
       </div>
 
       <div>
@@ -616,7 +642,7 @@ footer{background:#fff;border-top:1px solid var(--border);padding:60px 40px 28px
     <div class="contact-wrap">
       <div>
         <p class="tag" style="color:var(--teal)">Comece hoje</p>
-        <h2 class="ttl" style="color:#fff">Conecte sua empresa ao mundo.</h2>
+        <h2 class="ttl" id="contato-ttl">Conecte sua empresa ao mundo.</h2>
         <p class="sub">Conte-nos sobre suas operações e nossa equipe desenha a solução ideal para o seu negócio.</p>
         <!-- PENDENTE: confirmar e-mail oficial da Finthy -->
         <p class="contact-email">ou escreva para <a href="mailto:contato@finthy.com.br">contato@finthy.com.br</a></p>
@@ -1012,72 +1038,118 @@ function updateHero(binance, forex) {
   if (el) el.textContent = `R$ ${price.toFixed(2)}`;
 }
 
-/* ── Desenha gráfico sparkline no canvas ── */
+/* ── Sparkline animado — cursor deslizante + bezier + anel pulsante ── */
+let _sparkAnimId  = null;
+let _sparkAnimT0  = null;
+let _sparkLivePx  = null;   // preço Binance em tempo real
+const SPARK_SCAN  = 7000;   // ms para o cursor cruzar o gráfico
+
 function drawSparkline(data) {
   const canvas = document.getElementById('spark-canvas');
   if (!canvas) return;
   if (data && data.length >= 2) sparkData = data;
   if (sparkData.length < 2) return;
 
+  if (_sparkAnimId) { cancelAnimationFrame(_sparkAnimId); _sparkAnimId = null; }
+  _sparkAnimT0 = null;
+
+  function frame(ts) {
+    if (!_sparkAnimT0) _sparkAnimT0 = ts;
+    const scanT  = ((ts - _sparkAnimT0) % SPARK_SCAN) / SPARK_SCAN; // 0→1 em loop
+    const pulseT = (ts / 900) % 1;
+    _renderSpark(canvas, scanT, pulseT);
+    _sparkAnimId = requestAnimationFrame(frame);
+  }
+  _sparkAnimId = requestAnimationFrame(frame);
+}
+
+function _renderSpark(canvas, scanT, pulseT) {
   const dpr = window.devicePixelRatio || 1;
-  canvas.width  = canvas.offsetWidth  * dpr;
-  canvas.height = 72 * dpr;
-  canvas.style.height = '72px';
+  const cw = canvas.offsetWidth * dpr, ch = 72 * dpr;
+  if (canvas.width !== cw || canvas.height !== ch) {
+    canvas.width = cw; canvas.height = ch; canvas.style.height = '72px';
+  }
   const ctx = canvas.getContext('2d');
-  ctx.scale(dpr, dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, canvas.offsetWidth, 72);
 
   const W = canvas.offsetWidth, H = 72;
-  const prices = sparkData;
+  const prices = sparkData, n = prices.length;
   const min = Math.min(...prices), max = Math.max(...prices);
-  const range = (max - min) || 0.001;
-  const pad = range * 0.15;
+  const range = (max - min) || 0.001, pad = range * 0.15;
+  const toX = i => (i / (n - 1)) * W;
+  const toY = v => H - 6 - ((v - min + pad) / (range + pad * 2)) * (H - 12);
+  const pts  = prices.map((v, i) => ({ x: toX(i), y: toY(v) }));
 
-  const toX = i  => (i / (prices.length - 1)) * W;
-  const toY = v  => H - 6 - ((v - min + pad) / (range + pad * 2)) * (H - 12);
+  /* control points (catmull-rom → bezier) */
+  function cp(i) {
+    const p0 = pts[Math.max(0, i-1)], p1 = pts[i];
+    const p2 = pts[Math.min(n-1, i+1)], p3 = pts[Math.min(n-1, i+2)];
+    const t = 0.35;
+    return {
+      c1x: p1.x + (p2.x - p0.x) * t, c1y: p1.y + (p2.y - p0.y) * t,
+      c2x: p2.x - (p3.x - p1.x) * t, c2y: p2.y - (p3.y - p1.y) * t,
+    };
+  }
+
+  /* posição do cursor */
+  const scanX  = scanT * W;
+  const ci     = Math.min(Math.floor(scanT * (n - 1)), n - 2);
+  const cf     = scanT * (n - 1) - ci;
+  const scanY  = pts[ci].y + (pts[ci + 1].y - pts[ci].y) * cf;
+  const scanPx = prices[ci] + (prices[ci + 1] - prices[ci]) * cf;
+
+  /* atualiza preço exibido: histórico durante scan, live no final */
+  const displayPx = scanT > 0.95 && _sparkLivePx != null ? _sparkLivePx : scanPx;
+  const valEl = document.getElementById('spark-val');
+  if (valEl) valEl.textContent = `R$ ${displayPx.toFixed(2)}`;
 
   /* gradiente de preenchimento */
   const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, 'rgba(20,200,206,0.28)');
-  grad.addColorStop(1, 'rgba(20,200,206,0.00)');
-
+  grad.addColorStop(0, 'rgba(20,200,206,0.24)');
+  grad.addColorStop(1, 'rgba(20,200,206,0)');
   ctx.beginPath();
-  prices.forEach((v, i) => i === 0 ? ctx.moveTo(toX(i), toY(v)) : ctx.lineTo(toX(i), toY(v)));
-  ctx.lineTo(toX(prices.length - 1), H);
-  ctx.lineTo(0, H);
-  ctx.closePath();
-  ctx.fillStyle = grad;
-  ctx.fill();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 0; i < n - 1; i++) {
+    const c = cp(i);
+    ctx.bezierCurveTo(c.c1x, c.c1y, c.c2x, c.c2y, pts[i+1].x, pts[i+1].y);
+  }
+  ctx.lineTo(pts[n-1].x, H); ctx.lineTo(0, H); ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
 
-  /* linha principal */
-  ctx.beginPath();
-  prices.forEach((v, i) => i === 0 ? ctx.moveTo(toX(i), toY(v)) : ctx.lineTo(toX(i), toY(v)));
-  ctx.strokeStyle = '#14C8CE';
-  ctx.lineWidth   = 2.5;
-  ctx.lineJoin    = 'round';
-  ctx.lineCap     = 'round';
-  ctx.stroke();
+  /* linha principal suave */
+  ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 0; i < n - 1; i++) {
+    const c = cp(i);
+    ctx.bezierCurveTo(c.c1x, c.c1y, c.c2x, c.c2y, pts[i+1].x, pts[i+1].y);
+  }
+  ctx.strokeStyle = '#14C8CE'; ctx.lineWidth = 2.2;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
 
-  /* círculo no ponto atual */
-  const lx = toX(prices.length - 1);
-  const ly = toY(prices[prices.length - 1]);
-  ctx.beginPath(); ctx.arc(lx, ly, 5.5, 0, Math.PI * 2);
+  /* anel pulsante ao redor do cursor */
+  const rp = 6.5 + pulseT * 9, ap = 0.5 * (1 - pulseT);
+  ctx.beginPath(); ctx.arc(scanX, scanY, rp, 0, Math.PI * 2);
+  ctx.strokeStyle = `rgba(14,184,154,${ap})`; ctx.lineWidth = 1.5; ctx.stroke();
+
+  /* cursor branco com borda teal */
+  ctx.beginPath(); ctx.arc(scanX, scanY, 6, 0, Math.PI * 2);
   ctx.fillStyle = '#fff'; ctx.fill();
-  ctx.beginPath(); ctx.arc(lx, ly, 5.5, 0, Math.PI * 2);
+  ctx.beginPath(); ctx.arc(scanX, scanY, 6, 0, Math.PI * 2);
   ctx.strokeStyle = '#14C8CE'; ctx.lineWidth = 2.5; ctx.stroke();
 }
 
 /* ── Atualiza card do gráfico ── */
 function updateSparkCard(binance, klines) {
-  const price   = binance?.USDTBRL?.price ?? FALLBACK.USDTBRL;
-  const pct     = binance?.USDTBRL?.pct   ?? 0;
-  const up      = pct >= 0;
+  const price = binance?.USDTBRL?.price ?? FALLBACK.USDTBRL;
+  const pct   = binance?.USDTBRL?.pct   ?? 0;
+  const up    = pct >= 0;
 
-  const valEl = document.getElementById('spark-val');
+  _sparkLivePx = price; // armazenado para exibir quando cursor chega ao fim
+
   const pctEl = document.getElementById('spark-pct');
-  if (valEl) valEl.textContent = `R$ ${price.toFixed(2)}`;
   if (pctEl) {
-    pctEl.textContent  = `${up ? '▲' : '▼'} ${Math.abs(pct).toFixed(2)}%`;
-    pctEl.style.color  = up ? '#4ade80' : '#f87171';
+    pctEl.textContent = `${up ? '▲' : '▼'} ${Math.abs(pct).toFixed(2)}%`;
+    pctEl.style.color = up ? '#4ade80' : '#f87171';
   }
   drawSparkline(klines);
 }
@@ -1102,7 +1174,12 @@ async function refreshAll() {
 /* Carrega imediatamente e depois a cada 30s */
 refreshAll();
 setInterval(refreshAll, 30000);
-window.addEventListener('resize', () => drawSparkline());
+window.addEventListener('resize', () => {
+  if (_sparkAnimId) { cancelAnimationFrame(_sparkAnimId); _sparkAnimId = null; }
+  const c = document.getElementById('spark-canvas');
+  if (c) { c.width = 0; c.height = 0; } // força redimensionamento no próximo frame
+  if (sparkData.length >= 2) drawSparkline();
+});
 
 /* ═══ ANIMATED COUNTERS ═══ */
 const counters = document.querySelectorAll('.num-val[data-count]');
@@ -1137,6 +1214,317 @@ function submitForm(e) {
   btn.disabled = true;
   btn.style.background = 'var(--teal-dk)';
 }
+
+/* ═══════════════════════════════════════
+   PLATFORM CARD ANIMATIONS
+═══════════════════════════════════════ */
+
+/* Pill cycling — Multimoeda card */
+(function(){
+  const pills = document.querySelectorAll('.pill-row .pill');
+  if (!pills.length) return;
+  let i = 0;
+  setInterval(() => {
+    pills.forEach((p, j) => {
+      p.className = 'pill ' + (j === i ? 'pill-active' : 'pill-dark');
+    });
+    i = (i + 1) % pills.length;
+  }, 1400);
+})();
+
+/* Code typing — API card */
+(function(){
+  const el = document.querySelector('.code-block');
+  if (!el) return;
+  const lines = [
+    'POST /v1/pagamentos',
+    '{ "de":"BRL",',
+    '  "para":"USD",',
+    '  "valor": 50000 }'
+  ];
+  const full = lines.join('\n');
+  let pos = 0, paused = false;
+
+  function render(text) {
+    el.innerHTML = text.replace(/\n/g, '<br>').replace(/ /g, '&nbsp;') +
+      '<span class="code-cursor"></span>';
+  }
+
+  function type() {
+    if (paused) return;
+    if (pos <= full.length) {
+      render(full.slice(0, pos++));
+      setTimeout(type, pos < full.length ? 38 + Math.random() * 22 : 2400);
+    } else {
+      paused = true;
+      setTimeout(() => { pos = 0; paused = false; render(''); setTimeout(type, 300); }, 2800);
+    }
+  }
+  render('');
+  setTimeout(type, 800);
+})();
+
+/* ═══════════════════════════════════════
+   BIZ ROWS — INTERACTIVE PANEL
+═══════════════════════════════════════ */
+const BIZ_DATA = {
+  pt: {
+    importadores: {
+      tag: 'Liquidação local',
+      h3:  'Pague e receba do exterior sem fricção.',
+      p:   'Feche câmbio na hora, pague fornecedores no exterior e receba de clientes internacionais com liquidação local — tudo conciliado automaticamente.',
+      list: ['Câmbio travado na cotação', 'Comprovantes e câmbio em um só lugar', 'Liquidação em múltiplas moedas'],
+      btn: 'Falar com especialista'
+    },
+    fornecedores: {
+      tag: 'Pagamento internacional',
+      h3:  'Pague fornecedores no exterior sem burocracia.',
+      p:   'Envie pagamentos internacionais em dólares, euros ou moeda local — com confirmação em tempo real, rastreabilidade completa e taxa travada antes do envio.',
+      list: ['Taxa travada antes do envio', 'Confirmação em tempo real', 'Histórico e comprovantes integrados'],
+      btn: 'Falar com especialista'
+    },
+    times: {
+      tag: 'Folha global',
+      h3:  'Remunere sua equipe internacional na moeda certa.',
+      p:   'Gerencie pagamentos recorrentes para freelancers, prestadores e equipes no exterior com câmbio automático e liquidação local no destino.',
+      list: ['Pagamento recorrente automatizado', 'Liquidação local no destino', 'Comprovantes emitidos automaticamente'],
+      btn: 'Falar com especialista'
+    },
+    plataformas: {
+      tag: 'Em breve',
+      h3:  'Pagamentos nativos para plataformas e marketplaces.',
+      p:   'Integre câmbio e liquidação internacional diretamente no seu produto com nossa API — sem precisar montar sua própria estrutura financeira.',
+      list: ['API para integração nativa', 'Câmbio embutido no fluxo do produto', 'Liquidação multi-moeda automática'],
+      btn: 'Entrar na lista'
+    },
+    tesouraria: {
+      tag: 'Câmbio estratégico',
+      h3:  'Gerencie exposição cambial com inteligência.',
+      p:   'Trave taxas, planeje conversões e monitore sua exposição em moeda estrangeira com visão consolidada de todas as posições cambiais da empresa.',
+      list: ['Taxa travada a termo', 'Hedge operacional simplificado', 'Relatórios consolidados de exposição'],
+      btn: 'Falar com especialista'
+    }
+  },
+  en: {
+    importadores: {
+      tag: 'Local settlement',
+      h3:  'Send and receive from abroad, friction-free.',
+      p:   'Lock the exchange rate instantly, pay international suppliers and receive from global clients with local settlement — all reconciled automatically.',
+      list: ['Rate locked at quote', 'Receipts and exchange in one place', 'Multi-currency settlement'],
+      btn: 'Talk to a specialist'
+    },
+    fornecedores: {
+      tag: 'International payments',
+      h3:  'Pay suppliers abroad with no red tape.',
+      p:   'Send international payments in dollars, euros or local currency — with real-time confirmation, full traceability and rate locked before sending.',
+      list: ['Rate locked before sending', 'Real-time confirmation', 'Integrated history and receipts'],
+      btn: 'Talk to a specialist'
+    },
+    times: {
+      tag: 'Global payroll',
+      h3:  'Pay your international team in the right currency.',
+      p:   'Manage recurring payments for freelancers, contractors and teams abroad with automatic exchange and local settlement at destination.',
+      list: ['Automated recurring payments', 'Local settlement at destination', 'Receipts issued automatically'],
+      btn: 'Talk to a specialist'
+    },
+    plataformas: {
+      tag: 'Coming soon',
+      h3:  'Native payments for platforms and marketplaces.',
+      p:   'Integrate exchange and international settlement directly into your product with our API — no need to build your own financial infrastructure.',
+      list: ['API for native integration', 'Embedded exchange in product flow', 'Automatic multi-currency settlement'],
+      btn: 'Join the waitlist'
+    },
+    tesouraria: {
+      tag: 'Strategic FX',
+      h3:  'Manage currency exposure intelligently.',
+      p:   'Lock rates, plan conversions and monitor your foreign currency exposure with a consolidated view of all the company\'s FX positions.',
+      list: ['Forward rate locking', 'Simplified operational hedge', 'Consolidated exposure reports'],
+      btn: 'Talk to a specialist'
+    }
+  }
+};
+
+let _activeBizRow = 'importadores';
+
+function selectBizRow(key) {
+  _activeBizRow = key;
+  const lang = _currentLang || 'pt';
+  const d = BIZ_DATA[lang][key];
+  if (!d) return;
+
+  document.querySelectorAll('.biz-row').forEach(r => r.classList.remove('biz-row-active'));
+  const row = document.querySelector(`.biz-row[data-biz="${key}"]`);
+  if (row) row.classList.add('biz-row-active');
+
+  const panel = document.querySelector('.biz-panel');
+  if (!panel) return;
+  panel.querySelector('.biz-tag').textContent      = d.tag;
+  panel.querySelector('h3').textContent             = d.h3;
+  panel.querySelector('p:not(.biz-tag)').textContent = d.p;
+  panel.querySelector('.checklist').innerHTML       = d.list.map(t => `<li>${t}</li>`).join('');
+  panel.querySelector('.btn').textContent           = d.btn;
+}
+
+/* ═══════════════════════════════════════
+   i18n — PT ↔ EN LANGUAGE SWITCH
+═══════════════════════════════════════ */
+const EN_STRINGS = [
+  // ── HEADER ──
+  {s:'.nav-d a[href="#plataforma"]',      v:'Platform'},
+  {s:'.nav-d a[href="#como-funciona"]',   v:'How it works'},
+  {s:'.nav-d a[href="#para-negocio"]',    v:'For business'},
+  {s:'.nav-d a[href="#seguranca"]',       v:'Security'},
+  {s:'.nav-d a[href="#sobre"]',           v:'About'},
+  {s:'.header-cta',                       v:'Contact us'},
+  {s:'.mob-nav a[href="#plataforma"]',    v:'Platform'},
+  {s:'.mob-nav a[href="#como-funciona"]', v:'How it works'},
+  {s:'.mob-nav a[href="#para-negocio"]',  v:'For business'},
+  {s:'.mob-nav a[href="#seguranca"]',     v:'Security'},
+  {s:'.mob-nav a[href="#sobre"]',         v:'About'},
+  {s:'.mob-nav .btn',                     v:'Contact us'},
+
+  // ── HERO ──
+  {s:'.hero-badge',         h:'<span class="hero-badge-dot"></span>International payments for businesses'},
+  {s:'.hero h1',            h:'Send and receive<br>from anywhere,<br><span class="hero-accent">in real time.</span>'},
+  {s:'.hero-sub',           v:'International exchange, payments and treasury in one platform. Operate with USD, GBP, EUR, BRL and MXN — settled in Tether (USDT) — no red tape, with live rates.'},
+  {s:'.btn-teal.btn-lg',    v:'Contact us'},
+  {s:'.btn-ghost-dk.btn-lg',v:'How it works →'},
+  {s:'.globe-flags-label',  v:'1 platform'},
+  {s:'.rate-lbl-inline',    v:'Exchange'},
+  {s:'.rate-live',          h:'<span class="live-dot"></span> live rate'},
+  {s:'.pay-title',          v:'Payment settled'},
+  {s:'.pay-sub',            v:'São Paulo → New York · today'},
+
+  // ── PLATFORM ──
+  {s:'#plataforma .tag', v:'One platform'},
+  {s:'#plataforma .ttl', h:'Everything to operate globally,<br>without becoming a fintech.'},
+  {s:'#plataforma .sub', v:'Exchange, payments, settlement and treasury — all in one place, with the speed of modern technology and the solidity of a regulated operation.'},
+  {s:'.plat-grid > div:nth-child(1) h3',  v:'Real-time exchange'},
+  {s:'.plat-grid > div:nth-child(1) > p', v:'Transparent rates, no hidden spreads. Lock in the rate and convert instantly.'},
+  {s:'.spark-foot', h:'<svg width="12" height="12" viewBox="0 0 12 12" fill="var(--teal)"><circle cx="6" cy="6" r="6"/></svg>Live rate · auto-updating'},
+  {s:'.plat-grid > div:nth-child(2) h3',  v:'Multi-currency solution'},
+  {s:'.plat-grid > div:nth-child(2) p',   v:'Operate between reais, dollars, euros and more currencies from one single business platform.'},
+  {s:'.plat-grid > div:nth-child(3) h3',  v:'International payments'},
+  {s:'.plat-grid > div:nth-child(3) p',   v:'Send to suppliers, partners and teams abroad with local settlement — fast and traceable.'},
+  {s:'.plat-grid > div:nth-child(3) .check-tag', h:'<span class="check-dot"></span>Same-day settlement'},
+  {s:'.plat-grid > div:nth-child(4) .soon-tag',  v:'Coming soon'},
+  {s:'.plat-grid > div:nth-child(4) h3',  v:'API integration'},
+  {s:'.plat-grid > div:nth-child(4) p',   v:'Connect your ERP or product with our exchange and payments API.'},
+  {s:'.plat-grid > div:nth-child(5) h3',  v:'Integrated compliance'},
+  {s:'.plat-grid > div:nth-child(5) p',   v:'KYC/AML and screening on every transaction, with full conformity and auditability.'},
+  {s:'.plat-grid > div:nth-child(5) .prog-label', v:'D+0 · compliant · auditable'},
+
+  // ── HOW IT WORKS ──
+  {s:'#como-funciona .tag', v:'How it works'},
+  {s:'#como-funciona .ttl', v:'From Brazil to the world in three steps.'},
+  {s:'.steps .step:nth-child(1) h3', v:'Transparent rate'},
+  {s:'.steps .step:nth-child(1) p',  v:'See the real exchange rate, no hidden spreads — lock the price before sending.'},
+  {s:'.steps .step:nth-child(2) h3', v:'Conversion & settlement'},
+  {s:'.steps .step:nth-child(2) p',  v:'We convert between currencies with regulated partners and automatic compliance built into every operation.'},
+  {s:'.steps .step:nth-child(3) h3', v:'Local payment'},
+  {s:'.steps .step:nth-child(3) p',  v:'The recipient gets paid in their own currency, with local settlement — usually same day.'},
+
+  // ── FOR BUSINESS ──
+  {s:'#para-negocio .tag', v:'For your business'},
+  {s:'#para-negocio .ttl', h:'Built for real businesses, with the<br>stability of a regulated solution.'},
+  {s:'.biz-grid > div:first-child .biz-row:nth-child(1) .biz-row-label', v:'Importers and exporters'},
+  {s:'.biz-grid > div:first-child .biz-row:nth-child(2) .biz-row-label', v:'Supplier payments'},
+  {s:'.biz-grid > div:first-child .biz-row:nth-child(3) .biz-row-label', v:'Teams and contractors abroad'},
+  {s:'.biz-grid > div:first-child .biz-row:nth-child(4) .biz-row-label', v:'Platforms and marketplaces'},
+  {s:'.biz-grid > div:first-child .biz-row:nth-child(5) .biz-row-label', v:'Corporate treasury'},
+  {s:'.biz-soon', v:'Coming soon'},
+
+  // ── SECURITY ──
+  {s:'#seguranca .tag', v:'Trust & security'},
+  {s:'#seguranca .ttl', h:'Institutional solidity,<br>modern technology agility.'},
+  {s:'#seguranca .sub', v:'Every transaction goes through regulated partners and secure infrastructure, with end-to-end compliance.'},
+  {s:'.sec-cards .sec-card:nth-child(1) h3', v:'Global liquidity partner'},
+  {s:'.sec-cards .sec-card:nth-child(2) h3', v:'Secure custody'},
+  {s:'.sec-cards .sec-card:nth-child(2) p',  v:'Custody and transfer with high-security technology, ensuring protection and control across all operations.'},
+  {s:'.sec-cards .sec-card:nth-child(3) h3', v:'AML & due diligence'},
+  {s:'.sec-cards .sec-card:nth-child(3) p',  v:'Transaction screening, sanctions lists and continuous due diligence with AI and big data.'},
+  {s:'.sec-cards .sec-card:nth-child(4) h3', v:'Sanctions screening'},
+  {s:'.sec-cards .sec-card:nth-child(4) p',  v:'Real-time risk monitoring and automatic verification against global international sanctions lists.'},
+  {s:'.sec-cards .sec-card:nth-child(5) h3', v:'Automated KYC/KYB'},
+  {s:'.sec-cards .sec-card:nth-child(5) p',  v:'Identity and document verification for businesses and individuals, compliant with AML and LGPD standards.'},
+  {s:'.sec-cards .sec-card:nth-child(6) h3', v:'Data protection'},
+  {s:'.sec-cards .sec-card:nth-child(6) p',  v:'Data protection policies compliant with LGPD and international best practices.'},
+
+  // ── INFRASTRUCTURE ──
+  {s:'#infra .tag', v:'Infrastructure & partners'},
+  {s:'#infra .ttl', h:'The solidity that supports<br>every operation.'},
+  {s:'#infra .sub', v:'Finthy operates on institutional-grade financial infrastructure — custody, compliance and liquidity integrated end-to-end.'},
+
+  // ── NUMBERS ──
+  {s:'#numeros .tag', v:'Our impact in numbers'},
+  {s:'#numeros .ttl', v:'Facts and figures behind every operation.'},
+  {s:'.num-grid > div:nth-child(1) .num-lbl', v:'Years active in the financial market'},
+  {s:'.num-grid > div:nth-child(2) .num-lbl', v:'Institutional partners integrated'},
+  {s:'.num-grid > div:nth-child(3) .num-lbl', v:'Volume in exchange and payments'},
+  {s:'.num-grid > div:nth-child(4) .num-lbl', v:'Currencies supported by the platform'},
+
+  // ── ABOUT ──
+  {s:'#sobre .tag', v:"Finthy's story"},
+  {s:'#sobre .ttl', v:'Connecting Brazilian businesses to global liquidity with technology and trust.'},
+  {s:'#sobre .sub', v:'Finthy simplifies access to the international financial system for businesses. We combine the solidity of regulated operations with the efficiency of modern digital infrastructure.'},
+
+  // ── CONTACT ──
+  {s:'#contato .tag',  v:'Start today'},
+  {s:'#contato-ttl',   v:'Connect your business to the world.'},
+  {s:'#contato .sub',  v:'Tell us about your operations and our team will design the ideal solution for your business.'},
+
+  // ── FOOTER ──
+  {s:'.ftr-desc', v:'International exchange, payments and treasury for Brazilian businesses operating globally.'},
+  {s:'.status',   h:'<span class="status-dot"></span>All systems operational'},
+];
+
+let _currentLang = 'pt';
+let _ptSnapshot  = null;
+
+function _capturePT() {
+  _ptSnapshot = EN_STRINGS.map(({s}) => {
+    const el = document.querySelector(s);
+    return el ? { s, v: el.innerHTML } : null;
+  });
+}
+
+function applyLang(lang) {
+  if (!_ptSnapshot) _capturePT();
+  if (lang === 'en') {
+    EN_STRINGS.forEach(({s, v, h}) => {
+      document.querySelectorAll(s).forEach(el => {
+        if (h !== undefined) el.innerHTML = h;
+        else el.textContent = v;
+      });
+    });
+  } else {
+    _ptSnapshot.filter(Boolean).forEach(({s, v}) => {
+      document.querySelectorAll(s).forEach(el => { el.innerHTML = v; });
+    });
+  }
+  _currentLang = lang;
+  localStorage.setItem('finthy-lang', lang);
+  const btn = document.getElementById('lang-toggle');
+  if (btn) btn.textContent = lang === 'en' ? 'PT' : 'EN';
+  document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
+  selectBizRow(_activeBizRow);
+}
+
+function toggleLang() {
+  if (!_ptSnapshot) _capturePT();
+  applyLang(_currentLang === 'pt' ? 'en' : 'pt');
+}
+
+/* Restore saved language on page load */
+(function(){
+  const saved = localStorage.getItem('finthy-lang');
+  if (saved && saved !== 'pt') {
+    _capturePT();
+    applyLang(saved);
+  } else {
+    selectBizRow('importadores');
+  }
+})();
 </script>
 </body>
 </html>
