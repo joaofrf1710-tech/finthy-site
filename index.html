@@ -869,9 +869,11 @@ let tickerData  = {};   /* pares finais para o ticker */
 let sparkData   = [];   /* preços de fechamento horários reais (Binance klines) */
 let lastUpdate  = null;
 
-/* ── 1. Binance: ticker 24h para USDT e % de variação real ── */
+/* ── 1. Binance: ticker 24h — USDT pairs + EUR e GBP vs USDT ── */
 async function fetchBinance() {
-  const symbols = encodeURIComponent(JSON.stringify(['USDTBRL','USDTMXN','USDTCOP']));
+  const symbols = encodeURIComponent(JSON.stringify([
+    'USDTBRL','USDTMXN','USDTCOP','EURUSDT','GBPUSDT'
+  ]));
   const r = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbols=${symbols}`);
   const arr = await r.json();
   const out = {};
@@ -882,7 +884,6 @@ async function fetchBinance() {
       up:    parseFloat(t.priceChangePercent) >= 0
     };
   });
-  /* USDT/USD é fixo 1:1 */
   out['USDTUSD'] = { price: 1.00, pct: 0, up: true };
   return out;
 }
@@ -935,40 +936,46 @@ function buildTicker(binance, forex) {
   const wrap = document.getElementById('ticker-wrap');
   if (!wrap) return;
 
-  const fx = forex?.rates || {};   // taxas atuais
-  const fp = forex?.pct   || {};   // variações % reais calculadas vs ontem
+  const fx = forex?.rates || {};
+
+  /* % de variação 24h — tudo via Binance (real-time) */
+  const pBRL = binance?.USDTBRL?.pct ?? 0;   // USDT/BRL 24h %
+  const pMXN = binance?.USDTMXN?.pct ?? 0;   // USDT/MXN 24h %
+  const pCOP = binance?.USDTCOP?.pct ?? 0;   // USDT/COP 24h %
+  const pEUR = binance?.EURUSDT?.pct  ?? 0;   // EUR/USDT 24h %
+  const pGBP = binance?.GBPUSDT?.pct  ?? 0;   // GBP/USDT 24h %
+
+  /* Cross-rates: % de A/B ≈ %A − %B (em relação ao USDT como pivot) */
+  const cross = (a, b) => { const v = a - b; return { pct: v, up: v >= 0 }; };
 
   const items = [
     { label:'USD/BRL',
       val: fx.BRL ? fx.BRL.toFixed(2) : FALLBACK.USDTBRL.toFixed(2),
-      pct: binance?.USDTBRL?.pct ?? fp.USDBRL ?? 0,
-      up:  (binance?.USDTBRL?.pct ?? fp.USDBRL ?? 0) >= 0 },
+      ...cross(pBRL, 0) },             // USD/BRL sobe quando BRL enfraquece
     { label:'EUR/BRL',
       val: fx.BRL && fx.EUR ? (fx.BRL/fx.EUR).toFixed(2) : '5.90',
-      pct: fp.EURBRL ?? 0, up: (fp.EURBRL ?? 0) >= 0 },
+      ...cross(pEUR + pBRL, 0) },      // EUR/BRL = EUR/USDT × USDT/BRL
     { label:'GBP/BRL',
       val: fx.BRL && fx.GBP ? (fx.BRL/fx.GBP).toFixed(2) : '6.85',
-      pct: fp.GBPBRL ?? 0, up: (fp.GBPBRL ?? 0) >= 0 },
+      ...cross(pGBP + pBRL, 0) },      // GBP/BRL = GBP/USDT × USDT/BRL
     { label:'USDT/BRL',
       val: binance?.USDTBRL ? binance.USDTBRL.price.toFixed(2) : FALLBACK.USDTBRL.toFixed(2),
-      pct: binance?.USDTBRL?.pct ?? 0,
-      up:  binance?.USDTBRL?.up  ?? true },
+      pct: pBRL, up: pBRL >= 0 },
     { label:'BRL/MXN',
       val: fx.MXN && fx.BRL ? (fx.MXN/fx.BRL).toFixed(2) : FALLBACK.BRLMXN.toFixed(2),
-      pct: fp.BRLMXN ?? 0, up: (fp.BRLMXN ?? 0) >= 0 },
+      ...cross(pMXN - pBRL, 0) },      // BRL/MXN = USDT/MXN ÷ USDT/BRL
     { label:'BRL/COP',
       val: fx.COP && fx.BRL ? (fx.COP/fx.BRL).toFixed(1) : FALLBACK.BRLCOP.toFixed(1),
-      pct: fp.BRLCOP ?? 0, up: (fp.BRLCOP ?? 0) >= 0 },
+      ...cross(pCOP - pBRL, 0) },      // BRL/COP = USDT/COP ÷ USDT/BRL
     { label:'USDT/MXN',
       val: binance?.USDTMXN ? binance.USDTMXN.price.toFixed(2) : FALLBACK.USDTMXN.toFixed(2),
-      pct: binance?.USDTMXN?.pct ?? 0,
-      up:  binance?.USDTMXN?.up  ?? false },
+      pct: pMXN, up: pMXN >= 0 },
     { label:'EUR/USD',
       val: fx.EUR ? (1/fx.EUR).toFixed(4) : FALLBACK.EURUSD.toFixed(4),
-      pct: fp.EURUSD ?? 0, up: (fp.EURUSD ?? 0) >= 0 },
+      pct: pEUR, up: pEUR >= 0 },      // EUR/USD ≈ EUR/USDT
     { label:'GBP/USD',
       val: fx.GBP ? (1/fx.GBP).toFixed(4) : FALLBACK.GBPUSD.toFixed(4),
-      pct: fp.GBPUSD ?? 0, up: (fp.GBPUSD ?? 0) >= 0 },
+      pct: pGBP, up: pGBP >= 0 },      // GBP/USD ≈ GBP/USDT
   ];
 
   /* Badge colorido por moeda */
