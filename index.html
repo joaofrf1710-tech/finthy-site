@@ -106,11 +106,15 @@ header{
 
 /* ── TICKER ── */
 .ticker{margin-top:48px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:#fff;overflow:hidden}
-.ticker-wrap{display:flex;white-space:nowrap;animation:tick 32s linear infinite}
+.ticker-wrap{display:flex;white-space:nowrap;animation:tick 36s linear infinite}
 .ticker-wrap:hover{animation-play-state:paused}
 @keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-.tick-item{display:inline-flex;align-items:center;gap:7px;padding:12px 24px;font-size:13px;font-weight:600;color:var(--muted);border-right:1px solid var(--border);flex-shrink:0}
-.tick-item .flag{font-size:15px;line-height:1}
+.tick-item{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;font-size:13px;font-weight:600;color:var(--muted);border-right:1px solid var(--border);flex-shrink:0}
+.tick-flags{position:relative;display:inline-flex;width:36px;height:22px;flex-shrink:0}
+.tick-flag{width:22px;height:22px;border-radius:50%;border:1.5px solid #fff;background:#f0f0f0;display:inline-flex;align-items:center;justify-content:center;font-size:13px;line-height:1;overflow:hidden;position:absolute;top:0;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tick-flags .tick-flag:first-child{left:0;z-index:2}
+.tick-flags .tick-flag:last-child{left:14px;z-index:1}
+.tick-flag-usdt{background:rgba(38,161,123,.15)!important;color:#26A17B;font-size:10px;font-weight:800;border-color:#d0ede5!important}
 .tick-item b{color:var(--black)}
 .up{color:#16a34a;font-size:10px}
 .dn{color:#dc2626;font-size:10px}
@@ -718,7 +722,7 @@ function fmtTime() {
   const canvas = document.getElementById('globe');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
-  const G = '14,184,154'; // teal-green RGB
+  const GR=14, GG=184, GB=154; // teal-green channels
 
   function resize() {
     canvas.width  = canvas.parentElement.clientWidth;
@@ -727,15 +731,15 @@ function fmtTime() {
   resize();
   window.addEventListener('resize', resize);
 
-  /* Fibonacci sphere */
-  const N = 600, pts = [];
+  /* Fibonacci sphere — 380 pts for clean density */
+  const N = 380, pts = [];
   for (let i = 0; i < N; i++) {
     const phi   = Math.acos(1 - 2*(i+.5)/N);
     const theta = Math.PI*(1+Math.sqrt(5))*i;
     pts.push({ x: Math.sin(phi)*Math.cos(theta), y: Math.sin(phi)*Math.sin(theta), z: Math.cos(phi) });
   }
 
-  /* City coords (lat/lon → unit sphere) */
+  /* City positions (lat/lon → unit sphere) */
   function ll(lat, lon) {
     const p = (90-lat)*Math.PI/180, t = lon*Math.PI/180;
     return { x: Math.sin(p)*Math.cos(t), y: Math.cos(p), z: Math.sin(p)*Math.sin(t) };
@@ -750,86 +754,101 @@ function fmtTime() {
     ll(25,   55),  // Dubai
   ];
 
-  /* Animated travel beams — one per route, staggered */
   const beams = DESTS.map((dest, i) => ({
-    dest,
-    t: i / DESTS.length,
-    speed: 0.0022 + i * 0.0003
+    dest, t: i/DESTS.length, speed: 0.0028 + i*0.0002
   }));
 
   let rot = 0;
 
   function project(p) {
-    const W = canvas.width, H = canvas.height, R = Math.min(W,H)*0.38;
+    const W = canvas.width, H = canvas.height, R = Math.min(W,H)*0.37;
     const x = p.x*Math.cos(rot) - p.z*Math.sin(rot);
     const z = p.x*Math.sin(rot) + p.z*Math.cos(rot);
     const fov = 700/(700+z*R);
-    return { sx: W/2+x*R*fov, sy: H/2+p.y*R*fov, z, fov };
+    return { sx: W/2+x*R*fov, sy: H/2+p.y*R*fov, z, fov, R };
   }
 
-  /* Soft radial glow behind globe */
+  /* Radial glow + subtle sphere ring */
   function drawBg() {
-    const W = canvas.width, H = canvas.height, R = Math.min(W,H)*0.42;
+    const W = canvas.width, H = canvas.height, R = Math.min(W,H)*0.40;
     const g = ctx.createRadialGradient(W/2,H/2,0, W/2,H/2,R);
-    g.addColorStop(0,   `rgba(${G},0.11)`);
-    g.addColorStop(0.55,`rgba(${G},0.05)`);
-    g.addColorStop(1,   `rgba(${G},0.00)`);
+    g.addColorStop(0,   `rgba(${GR},${GG},${GB},0.13)`);
+    g.addColorStop(0.5, `rgba(${GR},${GG},${GB},0.07)`);
+    g.addColorStop(1,   `rgba(${GR},${GG},${GB},0.00)`);
     ctx.beginPath(); ctx.arc(W/2,H/2,R,0,Math.PI*2);
     ctx.fillStyle = g; ctx.fill();
+    ctx.beginPath(); ctx.arc(W/2,H/2,R*0.94,0,Math.PI*2);
+    ctx.strokeStyle = `rgba(${GR},${GG},${GB},0.18)`;
+    ctx.lineWidth = 1; ctx.stroke();
   }
 
-  /* Animated bezier beam from origin → dest */
+  /* Bezier sample helper */
+  function bzPt(t, ax,ay, cx,cy, bx,by) {
+    const it=1-t;
+    return { x:it*it*ax+2*it*t*cx+t*t*bx, y:it*it*ay+2*it*t*cy+t*t*by };
+  }
+
+  /* Dramatic arc beam: control point pushed far outside sphere */
   function drawBeam(b) {
     const pA = project(ORIGIN), pB = project(b.dest);
-    if (pA.z < -0.15 || pB.z < -0.15) { b.t += b.speed; return; }
-    const mx = (pA.sx+pB.sx)/2, my = (pA.sy+pB.sy)/2;
-    const dx = pB.sx-pA.sx, dy = pB.sy-pA.sy;
-    const len = Math.sqrt(dx*dx+dy*dy) || 1;
-    /* control point — perpendicular lift */
-    const cpX = mx - dy/len*len*0.38;
-    const cpY = my + dx/len*len*0.38;
+    const vis = Math.max(0, pA.z)*0.6 + 0.4;
 
-    const t   = b.t % 1;
-    const tail = 0.28;
-    const t0  = Math.max(0, t-tail), t1 = t;
+    const ax=pA.sx, ay=pA.sy, ex=pB.sx, ey=pB.sy;
+    const mx=(ax+ex)/2, my=(ay+ey)/2;
+    const dx=ex-ax, dy=ey-ay;
+    const len=Math.sqrt(dx*dx+dy*dy)||1;
 
-    /* draw trail segment */
+    /* Control point perpendicular, lifted 65% of chord length */
+    const lift = len*0.65;
+    const cpX = mx - (dy/len)*lift;
+    const cpY = my + (dx/len)*lift;
+
+    const t  = b.t % 1;
+    const tl = 0.32;
+    const t0 = Math.max(0, t-tl), t1 = t;
+
+    /* Full arc ghost (very faint static path) */
     ctx.beginPath();
-    const steps = 28;
-    for (let s = 0; s <= steps; s++) {
-      const u  = t0 + (t1-t0)*(s/steps);
-      const iu = 1-u;
-      const bx = iu*iu*pA.sx + 2*iu*u*cpX + u*u*pB.sx;
-      const by = iu*iu*pA.sy + 2*iu*u*cpY + u*u*pB.sy;
-      s === 0 ? ctx.moveTo(bx,by) : ctx.lineTo(bx,by);
+    for (let s=0; s<=36; s++) {
+      const pt=bzPt(s/36, ax,ay, cpX,cpY, ex,ey);
+      s===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y);
     }
-    const vis = Math.min(pA.z, pB.z)*0.55 + 0.45;
-    ctx.strokeStyle = `rgba(${G},${Math.min(.85,vis)})`;
-    ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.strokeStyle=`rgba(${GR},${GG},${GB},${0.12*vis})`;
+    ctx.lineWidth=1; ctx.stroke();
 
-    /* head dot */
-    const iu1 = 1-t1;
-    const hx = iu1*iu1*pA.sx + 2*iu1*t1*cpX + t1*t1*pB.sx;
-    const hy = iu1*iu1*pA.sy + 2*iu1*t1*cpY + t1*t1*pB.sy;
-    ctx.beginPath(); ctx.arc(hx,hy,3.2,0,Math.PI*2);
-    ctx.fillStyle = `rgba(${G},1)`; ctx.fill();
+    /* Bright animated trail */
+    ctx.beginPath();
+    for (let s=0; s<=32; s++) {
+      const u=t0+(t1-t0)*(s/32);
+      const pt=bzPt(u, ax,ay, cpX,cpY, ex,ey);
+      s===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y);
+    }
+    ctx.strokeStyle=`rgba(${GR},${GG},${GB},${Math.min(0.9,vis*0.88)})`;
+    ctx.lineWidth=1.8; ctx.lineJoin='round'; ctx.stroke();
+
+    /* Head dot */
+    const head=bzPt(t1, ax,ay, cpX,cpY, ex,ey);
+    ctx.beginPath(); ctx.arc(head.x,head.y,3,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${GR},${GG},${GB},${vis})`; ctx.fill();
+
+    /* Origin anchor */
+    ctx.beginPath(); ctx.arc(ax,ay,3.5,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${GR},${GG},${GB},0.9)`; ctx.fill();
 
     b.t += b.speed;
   }
 
   function frame() {
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    rot += 0.0022;
+    rot += 0.0020;
     drawBg();
     const proj = pts.map(project);
-    /* dots */
     proj.forEach(p => {
-      if (p.z < -0.05) return;
-      const a = Math.min(1,(p.z+1)/2*0.55+0.08);
-      ctx.beginPath(); ctx.arc(p.sx,p.sy,p.fov*1.6,0,Math.PI*2);
-      ctx.fillStyle = `rgba(${G},${a})`; ctx.fill();
+      if (p.z < -0.08) return;
+      const a = (p.z+1)/2*0.50+0.06;
+      ctx.beginPath(); ctx.arc(p.sx,p.sy,p.fov*1.4,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${GR},${GG},${GB},${a})`; ctx.fill();
     });
-    /* animated beams */
     beams.forEach(drawBeam);
     requestAnimationFrame(frame);
   }
@@ -884,66 +903,57 @@ function buildTicker(binance, forex) {
   const wrap = document.getElementById('ticker-wrap');
   if (!wrap) return;
 
-  /* cross rates via USD como ponte */
-  const brlUsd = forex ? (1 / forex.BRL) : (1 / FALLBACK.USDTBRL);
+  const brlUsd = forex ? (1/forex.BRL) : (1/FALLBACK.USDTBRL);
+  const USDT   = '<span class="tick-flag tick-flag-usdt">₮</span>';
 
+  /* f1/f2 = emoji ou elemento HTML para USDT */
   const items = [
-    {
-      label:'BRL/USD', flags:'🇧🇷🇺🇸',
-      val: brlUsd.toFixed(4),
-      pct: binance?.USDTBRL ? -binance.USDTBRL.pct : 0,   /* BRL/USD inverte sinal do USDT/BRL */
-      up:  binance?.USDTBRL ? !binance.USDTBRL.up : true
-    },
-    {
-      label:'BRL/USDT', flags:'🇧🇷🟡',
-      val: binance?.USDTBRL ? (1/binance.USDTBRL.price).toFixed(4) : (1/FALLBACK.USDTBRL).toFixed(4),
-      pct: binance?.USDTBRL ? -binance.USDTBRL.pct : 0,
-      up:  binance?.USDTBRL ? !binance.USDTBRL.up : true
-    },
-    {
-      label:'USDT/BRL', flags:'🟡🇧🇷',
+    { label:'USD/BRL', f1:'🇺🇸', f2:'🇧🇷',
+      val: forex?.BRL ? forex.BRL.toFixed(2) : FALLBACK.USDTBRL.toFixed(2),
+      pct: binance?.USDTBRL ? binance.USDTBRL.pct : 0,
+      up:  binance?.USDTBRL ? binance.USDTBRL.up : true },
+    { label:'EUR/BRL', f1:'🇪🇺', f2:'🇧🇷',
+      val: forex ? (forex.BRL/forex.EUR).toFixed(2) : '5.90',
+      pct: 0, up: true },
+    { label:'GBP/BRL', f1:'🇬🇧', f2:'🇧🇷',
+      val: forex ? (forex.BRL/forex.GBP).toFixed(2) : '6.85',
+      pct: 0, up: true },
+    { label:'USDT/BRL', f1:null, f2:'🇧🇷',
       val: binance?.USDTBRL ? binance.USDTBRL.price.toFixed(2) : FALLBACK.USDTBRL.toFixed(2),
       pct: binance?.USDTBRL ? binance.USDTBRL.pct : 0,
-      up:  binance?.USDTBRL ? binance.USDTBRL.up : true
-    },
-    {
-      label:'BRL/MXN', flags:'🇧🇷🇲🇽',
-      val: forex ? (forex.MXN / forex.BRL).toFixed(2) : FALLBACK.BRLMXN.toFixed(2),
-      pct: binance?.USDTMXN ? binance.USDTMXN.pct - (binance.USDTBRL?.pct||0) : 0,
-      up:  true
-    },
-    {
-      label:'USDT/MXN', flags:'🟡🇲🇽',
+      up:  binance?.USDTBRL ? binance.USDTBRL.up : true },
+    { label:'BRL/MXN', f1:'🇧🇷', f2:'🇲🇽',
+      val: forex ? (forex.MXN/forex.BRL).toFixed(2) : FALLBACK.BRLMXN.toFixed(2),
+      pct: 0, up: true },
+    { label:'BRL/COP', f1:'🇧🇷', f2:'🇨🇴',
+      val: forex ? (forex.COP/forex.BRL).toFixed(1) : FALLBACK.BRLCOP.toFixed(1),
+      pct: 0, up: true },
+    { label:'USDT/MXN', f1:null, f2:'🇲🇽',
       val: binance?.USDTMXN ? binance.USDTMXN.price.toFixed(2) : FALLBACK.USDTMXN.toFixed(2),
       pct: binance?.USDTMXN ? binance.USDTMXN.pct : 0,
-      up:  binance?.USDTMXN ? binance.USDTMXN.up : false
-    },
-    {
-      label:'BRL/COP', flags:'🇧🇷🇨🇴',
-      val: forex ? (forex.COP / forex.BRL).toFixed(1) : FALLBACK.BRLCOP.toFixed(1),
-      pct: 0, up: true
-    },
-    {
-      label:'USDT/USD', flags:'🟡🇺🇸',
-      val: '1,00', pct: 0, up: true
-    },
-    {
-      label:'EUR/USD', flags:'🇪🇺🇺🇸',
+      up:  binance?.USDTMXN ? binance.USDTMXN.up : false },
+    { label:'EUR/USD', f1:'🇪🇺', f2:'🇺🇸',
       val: forex?.EUR ? (1/forex.EUR).toFixed(4) : FALLBACK.EURUSD.toFixed(4),
-      pct: 0, up: true
-    },
+      pct: 0, up: true },
+    { label:'GBP/USD', f1:'🇬🇧', f2:'🇺🇸',
+      val: forex?.GBP ? (1/forex.GBP).toFixed(4) : FALLBACK.GBPUSD.toFixed(4),
+      pct: 0, up: true },
   ];
 
+  const flag = (f) => f === null
+    ? '<span class="tick-flag tick-flag-usdt">₮</span>'
+    : `<span class="tick-flag">${f}</span>`;
+
   const makeItems = () => items.map(it => {
-    const pctStr = it.pct !== 0 ? Math.abs(it.pct).toFixed(2)+'%' : '0.00%';
+    const pctStr = Math.abs(it.pct).toFixed(2)+'%';
     return `<span class="tick-item">
-      <span class="flag">${it.flags}</span>
+      <span class="tick-flags">${flag(it.f1)}${flag(it.f2)}</span>
       ${it.label} <b>${it.val}</b>
-      <span class="${it.up ? 'up':'dn'}">${it.up?'▲':'▼'} ${pctStr}</span>
+      <span class="${it.up?'up':'dn'}">${it.up?'▲':'▼'} ${pctStr}</span>
     </span>`;
   }).join('');
 
-  wrap.innerHTML = makeItems() + makeItems(); /* duplica para loop infinito sem salto */
+  wrap.innerHTML = makeItems() + makeItems();
   lastUpdate = new Date();
 }
 
