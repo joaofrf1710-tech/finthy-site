@@ -887,11 +887,39 @@ async function fetchBinance() {
   return out;
 }
 
-/* ── 2. Frankfurter (ECB): câmbio tradicional sem chave ── */
+/* ── 2. Frankfurter (ECB): câmbio atual + ontem para calcular % real ── */
 async function fetchForex() {
-  const r = await fetch('https://api.frankfurter.app/latest?from=USD&to=BRL,MXN,COP,EUR,GBP');
-  const d = await r.json();
-  return d.rates; /* { BRL: 5.42, MXN: 18.21, ... } */
+  const yest = new Date();
+  yest.setDate(yest.getDate() - 1);
+  const yDate = yest.toISOString().split('T')[0];
+
+  const [curr, prev] = await Promise.all([
+    fetch('https://api.frankfurter.app/latest?from=USD&to=BRL,MXN,COP,EUR,GBP').then(r => r.json()),
+    fetch(`https://api.frankfurter.app/${yDate}?from=USD&to=BRL,MXN,COP,EUR,GBP`).then(r => r.json()),
+  ]);
+
+  const r = curr.rates;
+  const p = prev.rates || r; // fallback to current if prev unavailable
+
+  /* % change for ratio r[a]/r[b] vs p[a]/p[b]; null = 1 (for USD base) */
+  const xpct = (a, b) => {
+    const ca = a ? r[a] : 1, pa = a ? (p[a]||r[a]) : 1;
+    const cb = b ? r[b] : 1, pb = b ? (p[b]||r[b]) : 1;
+    return ((ca/cb) / (pa/pb) - 1) * 100;
+  };
+
+  return {
+    rates: r,
+    pct: {
+      USDBRL: xpct('BRL', null),   // BRL per USD change
+      EURBRL: xpct('BRL', 'EUR'),  // BRL per EUR change
+      GBPBRL: xpct('BRL', 'GBP'), // BRL per GBP change
+      BRLMXN: xpct('MXN', 'BRL'), // MXN per BRL change
+      BRLCOP: xpct('COP', 'BRL'), // COP per BRL change
+      EURUSD: xpct(null, 'EUR'),  // USD per EUR change (= 1/r.EUR)
+      GBPUSD: xpct(null, 'GBP'), // USD per GBP change
+    }
+  };
 }
 
 /* ── 3. Binance Klines: histórico horário REAL para o gráfico ── */
@@ -902,70 +930,65 @@ async function fetchSparkline() {
   return arr.map(c => parseFloat(c[4]));
 }
 
-/* ── Monta o ticker com dados reais ── */
+/* ── Monta o ticker com dados e % reais de ambas as APIs ── */
 function buildTicker(binance, forex) {
   const wrap = document.getElementById('ticker-wrap');
   if (!wrap) return;
 
-  const brlUsd = forex ? (1/forex.BRL) : (1/FALLBACK.USDTBRL);
-  const USDT   = '<span class="tick-flag tick-flag-usdt">₮</span>';
+  const fx = forex?.rates || {};   // taxas atuais
+  const fp = forex?.pct   || {};   // variações % reais calculadas vs ontem
 
-  /* f1/f2 = emoji ou elemento HTML para USDT */
   const items = [
-    { label:'USD/BRL', f1:'🇺🇸', f2:'🇧🇷',
-      val: forex?.BRL ? forex.BRL.toFixed(2) : FALLBACK.USDTBRL.toFixed(2),
-      pct: binance?.USDTBRL ? binance.USDTBRL.pct : 0,
-      up:  binance?.USDTBRL ? binance.USDTBRL.up : true },
-    { label:'EUR/BRL', f1:'🇪🇺', f2:'🇧🇷',
-      val: forex ? (forex.BRL/forex.EUR).toFixed(2) : '5.90',
-      pct: 0, up: true },
-    { label:'GBP/BRL', f1:'🇬🇧', f2:'🇧🇷',
-      val: forex ? (forex.BRL/forex.GBP).toFixed(2) : '6.85',
-      pct: 0, up: true },
-    { label:'USDT/BRL', f1:null, f2:'🇧🇷',
+    { label:'USD/BRL',
+      val: fx.BRL ? fx.BRL.toFixed(2) : FALLBACK.USDTBRL.toFixed(2),
+      pct: binance?.USDTBRL?.pct ?? fp.USDBRL ?? 0,
+      up:  (binance?.USDTBRL?.pct ?? fp.USDBRL ?? 0) >= 0 },
+    { label:'EUR/BRL',
+      val: fx.BRL && fx.EUR ? (fx.BRL/fx.EUR).toFixed(2) : '5.90',
+      pct: fp.EURBRL ?? 0, up: (fp.EURBRL ?? 0) >= 0 },
+    { label:'GBP/BRL',
+      val: fx.BRL && fx.GBP ? (fx.BRL/fx.GBP).toFixed(2) : '6.85',
+      pct: fp.GBPBRL ?? 0, up: (fp.GBPBRL ?? 0) >= 0 },
+    { label:'USDT/BRL',
       val: binance?.USDTBRL ? binance.USDTBRL.price.toFixed(2) : FALLBACK.USDTBRL.toFixed(2),
-      pct: binance?.USDTBRL ? binance.USDTBRL.pct : 0,
-      up:  binance?.USDTBRL ? binance.USDTBRL.up : true },
-    { label:'BRL/MXN', f1:'🇧🇷', f2:'🇲🇽',
-      val: forex ? (forex.MXN/forex.BRL).toFixed(2) : FALLBACK.BRLMXN.toFixed(2),
-      pct: 0, up: true },
-    { label:'BRL/COP', f1:'🇧🇷', f2:'🇨🇴',
-      val: forex ? (forex.COP/forex.BRL).toFixed(1) : FALLBACK.BRLCOP.toFixed(1),
-      pct: 0, up: true },
-    { label:'USDT/MXN', f1:null, f2:'🇲🇽',
+      pct: binance?.USDTBRL?.pct ?? 0,
+      up:  binance?.USDTBRL?.up  ?? true },
+    { label:'BRL/MXN',
+      val: fx.MXN && fx.BRL ? (fx.MXN/fx.BRL).toFixed(2) : FALLBACK.BRLMXN.toFixed(2),
+      pct: fp.BRLMXN ?? 0, up: (fp.BRLMXN ?? 0) >= 0 },
+    { label:'BRL/COP',
+      val: fx.COP && fx.BRL ? (fx.COP/fx.BRL).toFixed(1) : FALLBACK.BRLCOP.toFixed(1),
+      pct: fp.BRLCOP ?? 0, up: (fp.BRLCOP ?? 0) >= 0 },
+    { label:'USDT/MXN',
       val: binance?.USDTMXN ? binance.USDTMXN.price.toFixed(2) : FALLBACK.USDTMXN.toFixed(2),
-      pct: binance?.USDTMXN ? binance.USDTMXN.pct : 0,
-      up:  binance?.USDTMXN ? binance.USDTMXN.up : false },
-    { label:'EUR/USD', f1:'🇪🇺', f2:'🇺🇸',
-      val: forex?.EUR ? (1/forex.EUR).toFixed(4) : FALLBACK.EURUSD.toFixed(4),
-      pct: 0, up: true },
-    { label:'GBP/USD', f1:'🇬🇧', f2:'🇺🇸',
-      val: forex?.GBP ? (1/forex.GBP).toFixed(4) : FALLBACK.GBPUSD.toFixed(4),
-      pct: 0, up: true },
+      pct: binance?.USDTMXN?.pct ?? 0,
+      up:  binance?.USDTMXN?.up  ?? false },
+    { label:'EUR/USD',
+      val: fx.EUR ? (1/fx.EUR).toFixed(4) : FALLBACK.EURUSD.toFixed(4),
+      pct: fp.EURUSD ?? 0, up: (fp.EURUSD ?? 0) >= 0 },
+    { label:'GBP/USD',
+      val: fx.GBP ? (1/fx.GBP).toFixed(4) : FALLBACK.GBPUSD.toFixed(4),
+      pct: fp.GBPUSD ?? 0, up: (fp.GBPUSD ?? 0) >= 0 },
   ];
 
-  /* Flag badge: each country gets its national color + code */
+  /* Badge colorido por moeda */
   const FLAGS = {
-    'BR': {bg:'#009C3B',tc:'#FFDF00'}, // Brazil
-    'US': {bg:'#B22234',tc:'#fff'},    // USA
-    'EU': {bg:'#003399',tc:'#FFCC00'}, // EU
-    'GB': {bg:'#012169',tc:'#fff'},    // UK
-    'MX': {bg:'#006847',tc:'#fff'},    // Mexico
-    'CO': {bg:'#FCD116',tc:'#003087'}, // Colombia
-    'T' : {bg:'#26A17B',tc:'#fff'},    // Tether
+    'USD':{bg:'#B22234',tc:'#fff'}, 'EUR':{bg:'#003399',tc:'#FFCC00'},
+    'GBP':{bg:'#012169',tc:'#fff'}, 'BRL':{bg:'#009C3B',tc:'#FFDF00'},
+    'MXN':{bg:'#006847',tc:'#fff'}, 'COP':{bg:'#FCD116',tc:'#003087'},
+    'USDT':{bg:'#26A17B',tc:'#fff'},
   };
-  const flag = (code) => {
-    const f = FLAGS[code] || {bg:'#888',tc:'#fff'};
-    return `<span class="tick-flag" style="background:${f.bg};color:${f.tc}">${code}</span>`;
+  const flag = (cur) => {
+    const f = FLAGS[cur] || {bg:'#888',tc:'#fff'};
+    const lbl = cur === 'USDT' ? '₮' : cur.substring(0,2);
+    return `<span class="tick-flag" style="background:${f.bg};color:${f.tc}">${lbl}</span>`;
   };
 
   const makeItems = () => items.map(it => {
-    const pctStr = Math.abs(it.pct).toFixed(2)+'%';
     const [c1, c2] = it.label.split('/');
-    const code1 = it.f1 === null ? 'T' : c1;
-    const code2 = c2;
+    const pctStr = Math.abs(it.pct).toFixed(2) + '%';
     return `<span class="tick-item">
-      <span class="tick-flags">${flag(code1)}${flag(code2)}</span>
+      <span class="tick-flags">${flag(c1)}${flag(c2)}</span>
       ${it.label} <b>${it.val}</b>
       <span class="${it.up?'up':'dn'}">${it.up?'▲':'▼'} ${pctStr}</span>
     </span>`;
