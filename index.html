@@ -110,11 +110,15 @@ header{
 .ticker-wrap:hover{animation-play-state:paused}
 @keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 .tick-item{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;font-size:13px;font-weight:600;color:var(--muted);border-right:1px solid var(--border);flex-shrink:0}
-.tick-flags{position:relative;display:inline-flex;width:36px;height:22px;flex-shrink:0}
-.tick-flag{width:22px;height:22px;border-radius:50%;border:1.5px solid #fff;background:#f0f0f0;display:inline-flex;align-items:center;justify-content:center;font-size:13px;line-height:1;overflow:hidden;position:absolute;top:0;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.tick-flags .tick-flag:first-child{left:0;z-index:2}
-.tick-flags .tick-flag:last-child{left:14px;z-index:1}
-.tick-flag-usdt{background:rgba(38,161,123,.15)!important;color:#26A17B;font-size:10px;font-weight:800;border-color:#d0ede5!important}
+.tick-flags{display:inline-flex;align-items:center;flex-shrink:0}
+.tick-flag{
+  width:24px;height:24px;border-radius:50%;border:2px solid #fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:800;font-family:'Inter',sans-serif;
+  line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.15);flex-shrink:0;
+  letter-spacing:-.3px;
+}
+.tick-flags .tick-flag:last-child{margin-left:-8px}
 .tick-item b{color:var(--black)}
 .up{color:#16a34a;font-size:10px}
 .dn{color:#dc2626;font-size:10px}
@@ -940,14 +944,28 @@ function buildTicker(binance, forex) {
       pct: 0, up: true },
   ];
 
-  const flag = (f) => f === null
-    ? '<span class="tick-flag tick-flag-usdt">₮</span>'
-    : `<span class="tick-flag">${f}</span>`;
+  /* Flag badge: each country gets its national color + code */
+  const FLAGS = {
+    'BR': {bg:'#009C3B',tc:'#FFDF00'}, // Brazil
+    'US': {bg:'#B22234',tc:'#fff'},    // USA
+    'EU': {bg:'#003399',tc:'#FFCC00'}, // EU
+    'GB': {bg:'#012169',tc:'#fff'},    // UK
+    'MX': {bg:'#006847',tc:'#fff'},    // Mexico
+    'CO': {bg:'#FCD116',tc:'#003087'}, // Colombia
+    'T' : {bg:'#26A17B',tc:'#fff'},    // Tether
+  };
+  const flag = (code) => {
+    const f = FLAGS[code] || {bg:'#888',tc:'#fff'};
+    return `<span class="tick-flag" style="background:${f.bg};color:${f.tc}">${code}</span>`;
+  };
 
   const makeItems = () => items.map(it => {
     const pctStr = Math.abs(it.pct).toFixed(2)+'%';
+    const [c1, c2] = it.label.split('/');
+    const code1 = it.f1 === null ? 'T' : c1;
+    const code2 = c2;
     return `<span class="tick-item">
-      <span class="tick-flags">${flag(it.f1)}${flag(it.f2)}</span>
+      <span class="tick-flags">${flag(code1)}${flag(code2)}</span>
       ${it.label} <b>${it.val}</b>
       <span class="${it.up?'up':'dn'}">${it.up?'▲':'▼'} ${pctStr}</span>
     </span>`;
