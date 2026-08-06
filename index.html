@@ -206,10 +206,21 @@ h2.ttl{font-size:clamp(26px,3.5vw,44px);font-weight:800;letter-spacing:-1px;line
 .sec-card h3{font-size:16px;font-weight:700;color:var(--black);margin-bottom:10px}
 .sec-card p{font-size:13px;color:var(--muted);line-height:1.65}
 
-/* ── INFRA ── */
-.infra-pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px}
-.infra-p{border:1px solid var(--border);border-radius:100px;padding:8px 20px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:#fff}
-.infra-note{font-size:12px;color:var(--muted);margin-top:20px;font-style:italic}
+/* ── INFRA / PARTNERS ── */
+.partner-row{display:flex;flex-wrap:wrap;gap:24px;margin-top:48px;align-items:center}
+.partner-logo-box{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px 28px;display:flex;align-items:center;justify-content:center;min-width:160px;transition:box-shadow .2s}
+.partner-logo-box:hover{box-shadow:0 4px 20px rgba(0,0,0,.07)}
+.partner-logo-box img{height:48px;max-width:160px;object-fit:contain;filter:grayscale(30%);transition:filter .2s}
+.partner-logo-box:hover img{filter:grayscale(0%)}
+
+/* ── CURRENCIES ── */
+.currencies-wrap{margin-top:56px}
+.currencies-title{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:20px}
+.currencies-row{display:flex;flex-wrap:wrap;gap:10px}
+.currency-item{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--border);border-radius:100px;padding:9px 18px;font-size:14px;font-weight:600;color:var(--text);transition:box-shadow .18s}
+.currency-item:hover{box-shadow:0 3px 14px rgba(0,0,0,.06)}
+.currency-flag{font-size:17px;line-height:1}
+.currency-code{font-size:11px;font-weight:700;color:var(--muted);margin-left:3px}
 
 /* ── NUMBERS ── */
 .num-hdr{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:end;margin-bottom:64px}
@@ -566,13 +577,31 @@ footer{background:#fff;border-top:1px solid var(--border);padding:60px 40px 28px
     <p class="tag">Infraestrutura &amp; parceiros</p>
     <h2 class="ttl">A solidez que sustenta<br>cada operação.</h2>
     <p class="sub">A Finthy opera sobre infraestrutura financeira de nível institucional — custódia, compliance e liquidez integrados de ponta a ponta.</p>
-    <div class="infra-pills">
-      <span class="infra-p">Binance</span>
-      <span class="infra-p">Tether (USDT)</span>
-      <span class="infra-p">Fintyhub</span>
-      <span class="infra-p">KYC / KYB</span>
-      <span class="infra-p">AML &amp; Screening</span>
-      <span class="infra-p">Monitoramento &amp; Sanções</span>
+    <!-- Logos dos parceiros -->
+    <div class="partner-row">
+      <div class="partner-logo-box">
+        <img src="assets/parceiro1.jpg" alt="Parceiro 1">
+      </div>
+      <div class="partner-logo-box">
+        <img src="assets/parceiro2.jpg" alt="Parceiro 2">
+      </div>
+      <div class="partner-logo-box">
+        <img src="assets/parceiro3.jpg" alt="Parceiro 3">
+      </div>
+    </div>
+
+    <!-- Moedas -->
+    <div class="currencies-wrap">
+      <p class="currencies-title">Moedas que trabalhamos</p>
+      <div class="currencies-row">
+        <div class="currency-item"><span class="currency-flag">🇺🇸</span> Dólar <span class="currency-code">USD</span></div>
+        <div class="currency-item"><span class="currency-flag">🇪🇺</span> Euro <span class="currency-code">EUR</span></div>
+        <div class="currency-item"><span class="currency-flag">🇧🇷</span> Real <span class="currency-code">BRL</span></div>
+        <div class="currency-item"><span class="currency-flag">🇬🇧</span> Libra <span class="currency-code">GBP</span></div>
+        <div class="currency-item"><span class="currency-flag">🇲🇽</span> Peso Mexicano <span class="currency-code">MXN</span></div>
+        <div class="currency-item"><span class="currency-flag">🇨🇴</span> Peso Colombiano <span class="currency-code">COP</span></div>
+        <div class="currency-item"><span class="currency-flag">💲</span> Tether <span class="currency-code">USDT</span></div>
+      </div>
     </div>
   </div>
 </section>
