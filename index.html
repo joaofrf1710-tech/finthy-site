@@ -934,15 +934,25 @@ let tickerData  = {};   /* pares finais para o ticker */
 let sparkData   = [];   /* preços de fechamento horários reais (Binance klines) */
 let lastUpdate  = null;
 
+/* ── Fetch com timeout (8s) — evita requisições penduradas ── */
+function fetchWithTimeout(url, ms = 8000) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { signal: ctrl.signal })
+    .finally(() => clearTimeout(id));
+}
+
 /* ── 1. Binance: ticker 24h — USDT pairs + EUR e GBP vs USDT ── */
 async function fetchBinance() {
   const symbols = encodeURIComponent(JSON.stringify([
     'USDTBRL','USDTMXN','USDTCOP','EURUSDT','GBPUSDT'
   ]));
-  const r = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbols=${symbols}`);
+  const r   = await fetchWithTimeout(`https://api.binance.com/api/v3/ticker/24hr?symbols=${symbols}`);
   const arr = await r.json();
+  if (!Array.isArray(arr)) throw new Error('Binance: resposta inesperada');
   const out = {};
   arr.forEach(t => {
+    if (!t.symbol || !t.lastPrice) return; // ignora entradas malformadas
     out[t.symbol] = {
       price: parseFloat(t.lastPrice),
       pct:   parseFloat(t.priceChangePercent),
@@ -960,14 +970,14 @@ async function fetchForex() {
   const yDate = yest.toISOString().split('T')[0];
 
   const [curr, prev] = await Promise.all([
-    fetch('https://api.frankfurter.app/latest?from=USD&to=BRL,MXN,COP,EUR,GBP').then(r => r.json()),
-    fetch(`https://api.frankfurter.app/${yDate}?from=USD&to=BRL,MXN,COP,EUR,GBP`).then(r => r.json()),
+    fetchWithTimeout('https://api.frankfurter.app/latest?from=USD&to=BRL,MXN,COP,EUR,GBP').then(r => r.json()),
+    fetchWithTimeout(`https://api.frankfurter.app/${yDate}?from=USD&to=BRL,MXN,COP,EUR,GBP`).then(r => r.json()),
   ]);
 
+  if (!curr?.rates) throw new Error('Frankfurter: resposta inesperada');
   const r = curr.rates;
-  const p = prev.rates || r; // fallback to current if prev unavailable
+  const p = prev?.rates || r;
 
-  /* % change for ratio r[a]/r[b] vs p[a]/p[b]; null = 1 (for USD base) */
   const xpct = (a, b) => {
     const ca = a ? r[a] : 1, pa = a ? (p[a]||r[a]) : 1;
     const cb = b ? r[b] : 1, pb = b ? (p[b]||r[b]) : 1;
@@ -977,23 +987,23 @@ async function fetchForex() {
   return {
     rates: r,
     pct: {
-      USDBRL: xpct('BRL', null),   // BRL per USD change
-      EURBRL: xpct('BRL', 'EUR'),  // BRL per EUR change
-      GBPBRL: xpct('BRL', 'GBP'), // BRL per GBP change
-      BRLMXN: xpct('MXN', 'BRL'), // MXN per BRL change
-      BRLCOP: xpct('COP', 'BRL'), // COP per BRL change
-      EURUSD: xpct(null, 'EUR'),  // USD per EUR change (= 1/r.EUR)
-      GBPUSD: xpct(null, 'GBP'), // USD per GBP change
+      USDBRL: xpct('BRL', null),
+      EURBRL: xpct('BRL', 'EUR'),
+      GBPBRL: xpct('BRL', 'GBP'),
+      BRLMXN: xpct('MXN', 'BRL'),
+      BRLCOP: xpct('COP', 'BRL'),
+      EURUSD: xpct(null, 'EUR'),
+      GBPUSD: xpct(null, 'GBP'),
     }
   };
 }
 
 /* ── 3. Binance Klines: histórico horário REAL para o gráfico ── */
 async function fetchSparkline() {
-  const r = await fetch('https://api.binance.com/api/v3/klines?symbol=USDTBRL&interval=1h&limit=24');
+  const r   = await fetchWithTimeout('https://api.binance.com/api/v3/klines?symbol=USDTBRL&interval=1h&limit=24');
   const arr = await r.json();
-  /* cada candle: [openTime, open, high, low, close, ...] — usamos close (índice 4) */
-  return arr.map(c => parseFloat(c[4]));
+  if (!Array.isArray(arr)) throw new Error('Klines: resposta inesperada');
+  return arr.map(c => (Array.isArray(c) ? parseFloat(c[4]) : NaN)).filter(v => !isNaN(v));
 }
 
 /* ── Monta o ticker com dados e % reais de ambas as APIs ── */
@@ -1184,39 +1194,17 @@ async function refreshAll() {
   updateSparkCard(binance, klines);
 }
 
-/* Carrega imediatamente e depois a cada 30s */
+/* Carrega imediatamente e depois a cada 30s — só quando a aba está visível */
 refreshAll();
-setInterval(refreshAll, 30000);
+setInterval(() => {
+  if (document.visibilityState === 'visible') refreshAll();
+}, 30000);
 window.addEventListener('resize', () => {
   if (_sparkAnimId) { cancelAnimationFrame(_sparkAnimId); _sparkAnimId = null; }
   const c = document.getElementById('spark-canvas');
   if (c) { c.width = 0; c.height = 0; } // força redimensionamento no próximo frame
   if (sparkData.length >= 2) drawSparkline();
 });
-
-/* ═══ ANIMATED COUNTERS ═══ */
-const counters = document.querySelectorAll('.num-val[data-count]');
-const io = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (!e.isIntersecting) return;
-    const el = e.target;
-    const target = parseInt(el.dataset.count, 10);
-    const pre = el.dataset.prefix || '';
-    const suf = el.dataset.suffix || '';
-    if (target === 0) return;
-    let start; const dur = 1800;
-    const step = ts => {
-      if (!start) start = ts;
-      const pct = Math.min((ts - start) / dur, 1);
-      const ease = 1 - Math.pow(1 - pct, 3);
-      el.textContent = pre + Math.floor(ease * target) + suf;
-      if (pct < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-    io.unobserve(el);
-  });
-}, { threshold: 0.5 });
-counters.forEach(c => io.observe(c));
 
 /* ═══ CONTACT FORM ═══ */
 /* ═══ VALIDAÇÃO E SANITIZAÇÃO DO FORMULÁRIO ═══ */
@@ -1255,15 +1243,6 @@ function submitForm(e) {
     }, 3000);
     return;
   }
-
-  /* Dados limpos prontos para envio ao backend (Formspree / EmailJS) */
-  const payload = {
-    nome:    sanitizeInput(document.getElementById('f-nome').value),
-    empresa: sanitizeInput(document.getElementById('f-empresa').value),
-    email:   sanitizeInput(document.getElementById('f-email').value),
-    msg:     sanitizeInput(document.getElementById('f-msg').value),
-  };
-  console.log('[Fintyh] Form payload:', payload); /* remover ao conectar backend */
 
   btn.textContent = 'Mensagem enviada ✓';
   btn.disabled    = true;
