@@ -3,12 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Finthy — Câmbio inteligente. Soluções financeiras e digitais.</title>
-<meta name="description" content="Câmbio, pagamentos e soluções financeiras digitais. Cotações transparentes, liquidação ágil e conformidade integrada.">
-<meta property="og:title" content="Finthy — Câmbio inteligente. Soluções financeiras e digitais.">
-<meta property="og:description" content="Câmbio, pagamentos e soluções financeiras digitais para pessoas e empresas.">
-<meta property="og:locale" content="pt_BR">
-<link rel="icon" href="data:,">
+
+<!-- ── SEO ── -->
+<title>Fintyh — Câmbio inteligente. Soluções financeiras e digitais.</title>
+<meta name="description" content="Câmbio, pagamentos internacionais e tesouraria corporativa para empresas. Cotações transparentes, liquidação D+0 e conformidade integrada. São Paulo, SP.">
+<meta name="keywords" content="câmbio, casa de câmbio, pagamentos internacionais, tesouraria, USDT, dólar, euro, São Paulo, fintech, Fintyh">
+<meta name="author" content="Fintyh Soluções Financeiras e Digitais">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://fintyh.com/">
+
+<!-- ── OPEN GRAPH (Facebook, LinkedIn, WhatsApp) ── -->
+<meta property="og:type"        content="website">
+<meta property="og:url"         content="https://fintyh.com/">
+<meta property="og:title"       content="Fintyh — Câmbio inteligente. Soluções financeiras e digitais.">
+<meta property="og:description" content="Câmbio, pagamentos internacionais e tesouraria corporativa para empresas. Cotações transparentes, liquidação D+0, conformidade integrada. São Paulo, SP.">
+<meta property="og:image"       content="https://fintyh.com/assets/og-image.png">
+<meta property="og:image:width"  content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt"    content="Fintyh — Câmbio e soluções financeiras digitais">
+<meta property="og:locale"       content="pt_BR">
+<meta property="og:site_name"    content="Fintyh">
+
+<!-- ── TWITTER CARD ── -->
+<meta name="twitter:card"        content="summary_large_image">
+<meta name="twitter:title"       content="Fintyh — Câmbio inteligente. Soluções financeiras e digitais.">
+<meta name="twitter:description" content="Câmbio, pagamentos internacionais e tesouraria corporativa para empresas. São Paulo, SP.">
+<meta name="twitter:image"       content="https://fintyh.com/assets/og-image.png">
+
+<!-- ── FAVICON ── -->
+<link rel="icon"             type="image/svg+xml" href="/favicon.svg">
+<link rel="icon"             type="image/png"     href="/assets/logo.png" sizes="any">
+<link rel="apple-touch-icon"                      href="/assets/logo.png">
+<meta name="theme-color" content="#0EB89A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
@@ -724,6 +750,20 @@ footer{background:#fff;border-top:1px solid var(--border);padding:60px 40px 28px
 </footer>
 
 <script>
+/* ═══════════════════════════════════════
+   SEGURANÇA — sanitização HTML (anti-XSS)
+   Escapa caracteres especiais antes de
+   inserir qualquer dado externo no DOM.
+═══════════════════════════════════════ */
+function esc(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /* ═══ MOBILE MENU ═══ */
 const ham = document.getElementById('ham');
 const mobNav = document.getElementById('mob-nav');
@@ -1019,10 +1059,11 @@ function buildTicker(binance, forex) {
   const makeItems = () => items.map(it => {
     const [c1, c2] = it.label.split('/');
     const pctStr = Math.abs(it.pct).toFixed(2) + '%';
+    /* esc() em todos os valores vindos da API — prevenção XSS */
     return `<span class="tick-item">
       <span class="tick-flags">${flag(c1)}${flag(c2)}</span>
-      ${it.label} <b>${it.val}</b>
-      <span class="${it.up?'up':'dn'}">${it.up?'▲':'▼'} ${pctStr}</span>
+      ${esc(it.label)} <b>${esc(it.val)}</b>
+      <span class="${it.up?'up':'dn'}">${it.up?'▲':'▼'} ${esc(pctStr)}</span>
     </span>`;
   }).join('');
 
@@ -1178,12 +1219,54 @@ const io = new IntersectionObserver(entries => {
 counters.forEach(c => io.observe(c));
 
 /* ═══ CONTACT FORM ═══ */
+/* ═══ VALIDAÇÃO E SANITIZAÇÃO DO FORMULÁRIO ═══ */
+function sanitizeInput(val) {
+  /* Remove tags HTML e limita tamanho — previne XSS no payload */
+  return String(val).replace(/<[^>]*>/g, '').trim().slice(0, 2000);
+}
+
+function validateForm() {
+  const nome   = sanitizeInput(document.getElementById('f-nome').value);
+  const email  = sanitizeInput(document.getElementById('f-email').value);
+  const msg    = sanitizeInput(document.getElementById('f-msg').value);
+  const errors = [];
+
+  if (nome.length < 2)
+    errors.push('Nome deve ter ao menos 2 caracteres.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    errors.push('E-mail inválido.');
+  if (msg.length > 0 && msg.length < 10)
+    errors.push('Mensagem muito curta (mínimo 10 caracteres).');
+
+  return errors;
+}
+
 function submitForm(e) {
   e.preventDefault();
-  const btn = document.getElementById('submit-btn');
-  /* PENDENTE: conectar ao backend de envio de e-mail (Formspree, EmailJS, etc.) */
+  const btn    = document.getElementById('submit-btn');
+  const errors = validateForm();
+
+  if (errors.length > 0) {
+    btn.textContent = errors[0];
+    btn.style.background = '#dc2626';
+    setTimeout(() => {
+      btn.textContent = 'Enviar mensagem';
+      btn.style.background = '';
+    }, 3000);
+    return;
+  }
+
+  /* Dados limpos prontos para envio ao backend (Formspree / EmailJS) */
+  const payload = {
+    nome:    sanitizeInput(document.getElementById('f-nome').value),
+    empresa: sanitizeInput(document.getElementById('f-empresa').value),
+    email:   sanitizeInput(document.getElementById('f-email').value),
+    msg:     sanitizeInput(document.getElementById('f-msg').value),
+  };
+  console.log('[Fintyh] Form payload:', payload); /* remover ao conectar backend */
+
   btn.textContent = 'Mensagem enviada ✓';
-  btn.disabled = true;
+  btn.disabled    = true;
   btn.style.background = 'var(--teal-dk)';
 }
 

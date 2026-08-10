@@ -1,0 +1,37 @@
+# Variáveis de ambiente e credenciais — NUNCA commitar
+.env
+.env.local
+.env.production
+.env.*.local
+*.env
+
+# Chaves e segredos
+secrets.json
+credentials.json
+config.local.js
+config.local.json
+
+# Dependências
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Build e cache
+dist/
+build/
+.cache/
+.parcel-cache/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs
+.vscode/settings.json
+.idea/
+*.suo
+*.user
+
+# Netlify local
+.netlify/

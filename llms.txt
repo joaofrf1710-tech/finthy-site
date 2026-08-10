@@ -1,0 +1,37 @@
+# Fintyh
+
+> Câmbio inteligente. Soluções financeiras e digitais para empresas brasileiras.
+
+Fintyh é uma casa de câmbio e plataforma de soluções financeiras digitais com sede em São Paulo, SP. Especializada em câmbio, pagamentos internacionais e tesouraria corporativa para empresas que operam com o mercado exterior.
+
+## Empresa
+
+- Nome: Fintyh Soluções Financeiras e Digitais
+- Sede: Av. Paulista, 1636 — Conj. 706, Bela Vista, São Paulo, SP, CEP 01310-200
+- Contato: contato@fintyh.com
+- Site: https://fintyh.com
+
+## Serviços
+
+- Câmbio em tempo real (cotações transparentes, sem spreads ocultos)
+- Pagamentos internacionais com liquidação local no mesmo dia
+- Pagamento a fornecedores no exterior (USD, EUR, GBP e outras moedas)
+- Folha de pagamento global para equipes e prestadores no exterior
+- Tesouraria corporativa com hedge e travamento de taxas
+- Plataformas e marketplaces (API de câmbio — em breve)
+
+## Moedas Suportadas
+
+USD (Dólar), EUR (Euro), BRL (Real), GBP (Libra), MXN (Peso Mexicano), COP (Peso Colombiano), USDT (Tether)
+
+## Parceiros e Infraestrutura
+
+Binance, Tether (USDT), Fintyhub
+
+## Conformidade e Segurança
+
+- KYC / KYB automatizado
+- AML & screening de transações
+- Verificação de sanções internacionais
+- Proteção de dados conforme LGPD
+- Due diligence contínua com IA e big data
