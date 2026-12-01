@@ -10,7 +10,20 @@
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.binance.com https://api.frankfurter.app; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://api.emailjs.com"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.binance.com https://api.frankfurter.app https://formsubmit.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co"
+</IfModule>
+
+# ── Prioridade de index (nosso HTML antes do WordPress PHP) ──
+DirectoryIndex index.html index.htm index.php
+
+# ── Bloqueia WordPress residual (segurança) ──
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^wp-admin(/.*)?$  - [F,L]
+  RewriteRule ^wp-login\.php$   - [F,L]
+  RewriteRule ^wp-cron\.php$    - [F,L]
+  RewriteRule ^xmlrpc\.php$     - [F,L]
+  RewriteRule ^wp-.*\.php$      - [F,L]
 </IfModule>
 
 # ── HTTPS redirect ──

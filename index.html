@@ -296,7 +296,7 @@ footer{background:#fff;border-top:1px solid var(--border);padding:60px 40px 28px
 /* ── MOBILE NAV ── */
 .mob-nav{display:none;flex-direction:column;background:#fff;border-top:1px solid var(--border)}
 .mob-nav a{font-size:16px;font-weight:500;padding:15px 24px;border-bottom:1px solid var(--border);color:var(--text)}
-.mob-nav .btn{margin:16px 24px 24px;width:calc(100% - 48px)}
+.mob-nav .btn{margin:16px 24px 24px;width:calc(100% - 48px);background:#111;color:#fff !important;font-weight:700}
 .mob-nav.open{display:flex}
 
 /* ── RESPONSIVE ── */
@@ -349,6 +349,7 @@ footer{background:#fff;border-top:1px solid var(--border);padding:60px 40px 28px
       <a href="#para-negocio">Para empresas</a>
       <a href="#seguranca">Segurança</a>
       <a href="#sobre">Sobre</a>
+      <a href="https://usdtpai-h579z81.runable.site/" target="_blank" rel="noopener noreferrer" style="color:var(--teal);font-weight:700">Cotação</a>
       <button id="lang-toggle" class="nav-lang" onclick="toggleLang()">EN</button>
     </nav>
 
@@ -365,6 +366,8 @@ footer{background:#fff;border-top:1px solid var(--border);padding:60px 40px 28px
     <a href="#para-negocio">Para empresas</a>
     <a href="#seguranca">Segurança</a>
     <a href="#sobre">Sobre</a>
+    <a href="#contato">Contato</a>
+    <a href="https://usdtpai-h579z81.runable.site/" target="_blank" rel="noopener noreferrer" style="color:var(--teal);font-weight:700">Cotação</a>
     <a href="mailto:contato@fintyh.com" class="btn btn-dark btn-md">Fale conosco</a>
   </nav>
 </header>
@@ -1244,9 +1247,40 @@ function submitForm(e) {
     return;
   }
 
-  btn.textContent = 'Mensagem enviada ✓';
-  btn.disabled    = true;
-  btn.style.background = 'var(--teal-dk)';
+  btn.textContent = 'Enviando…';
+  btn.disabled = true;
+
+  const nome    = sanitizeInput(document.getElementById('f-nome').value);
+  const empresa = sanitizeInput(document.getElementById('f-empresa').value);
+  const email   = sanitizeInput(document.getElementById('f-email').value);
+  const msg     = sanitizeInput(document.getElementById('f-msg').value);
+
+  fetch('https://formsubmit.co/ajax/contato@fintyh.com', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({
+      nome, empresa, email,
+      mensagem: msg,
+      _subject: 'Novo contato via site — ' + nome,
+      _captcha: 'false'
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success === 'true' || data.success === true) {
+      btn.textContent = 'Mensagem enviada ✓';
+      btn.style.background = 'var(--teal-dk)';
+    } else { throw new Error(); }
+  })
+  .catch(() => {
+    btn.textContent = 'Erro — tente novamente';
+    btn.style.background = '#dc2626';
+    btn.disabled = false;
+    setTimeout(() => {
+      btn.textContent = 'Enviar mensagem';
+      btn.style.background = '';
+    }, 3000);
+  });
 }
 
 /* ═══════════════════════════════════════
