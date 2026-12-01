@@ -7,34 +7,10 @@
     <meta name="theme-color" content="#000000">
     <meta name="description" content="Consulte o preço de venda do USDT em reais e configure o spread de venda no sistema de cotação da FINTYH.">
     <title>FINTYH — Sistema de cotação USDT/BRL</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body { height: 100%; overflow: hidden; }
-        iframe {
-            display: block;
-            width: 100%;
-            height: 100vh;
-            border: none;
-        }
-        .hide-badge {
-            position: fixed;
-            bottom: 0;
-            right: 0;
-            width: 180px;
-            height: 70px;
-            background: #0a0d12;
-            z-index: 99999;
-            pointer-events: none;
-        }
-    </style>
+    <script type="module" crossorigin="" src="/cotacao/assets/index-BklAusM1.js"></script>
+    <link rel="stylesheet" crossorigin="" href="/cotacao/assets/index-CipSWtzB.css">
 </head>
 <body>
-    <div class="hide-badge"></div>
-    <iframe
-        src="https://usdtpai-h579z81.runable.site/"
-        title="Cotação USDT/BRL — FINTYH"
-        allow="fullscreen"
-        loading="eager">
-    </iframe>
+    <div id="root"></div>
 </body>
 </html>
